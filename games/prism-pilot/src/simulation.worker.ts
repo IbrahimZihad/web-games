@@ -1,3 +1,5 @@
+import { SpatialHashGrid } from "./spatial-hash";
+
 export const WORLD_WIDTH = 960;
 export const WORLD_HEIGHT = 640;
 
@@ -193,6 +195,7 @@ function freshState(highScore = 0): SimulationState {
 let state = freshState();
 let lastTime = performance.now();
 let snapshotClock = 0;
+const enemyGrid = new SpatialHashGrid<EnemyState>(64);
 
 function announce(title: string, detail: string, duration = 1.8) {
   state.announcement = title;
@@ -486,6 +489,7 @@ function updateEnemies(dt: number) {
 }
 
 function updateBullets(dt: number) {
+  enemyGrid.rebuild(state.enemies, (enemy) => enemy.x, (enemy) => enemy.y);
   for (let bulletIndex = state.bullets.length - 1; bulletIndex >= 0; bulletIndex -= 1) {
     const bullet = state.bullets[bulletIndex];
     bullet.x += bullet.vx * dt;
@@ -493,14 +497,22 @@ function updateBullets(dt: number) {
     let remove = bullet.y < -30 || bullet.y > WORLD_HEIGHT + 30 || bullet.x < -30 || bullet.x > WORLD_WIDTH + 30;
 
     if (!remove && bullet.friendly) {
-      for (let enemyIndex = state.enemies.length - 1; enemyIndex >= 0; enemyIndex -= 1) {
-        const enemy = state.enemies[enemyIndex];
-        if (distanceSq(bullet.x, bullet.y, enemy.x, enemy.y) < (bullet.radius + enemy.radius) ** 2) {
-          enemy.hp -= 1;
+      let hit: EnemyState | undefined;
+      let nearestDistance = Number.POSITIVE_INFINITY;
+      for (const enemy of enemyGrid.query(bullet.x, bullet.y, bullet.radius + 26)) {
+        const candidateDistance = distanceSq(bullet.x, bullet.y, enemy.x, enemy.y);
+        if (candidateDistance < (bullet.radius + enemy.radius) ** 2 && candidateDistance < nearestDistance) {
+          hit = enemy;
+          nearestDistance = candidateDistance;
+        }
+      }
+      if (hit) {
+        const enemyIndex = state.enemies.indexOf(hit);
+        if (enemyIndex >= 0) {
+          hit.hp -= 1;
           remove = true;
           addParticles(bullet.x, bullet.y, bullet.color, 4, 80);
-          if (enemy.hp <= 0) destroyEnemy(enemyIndex);
-          break;
+          if (hit.hp <= 0) destroyEnemy(enemyIndex);
         }
       }
     } else if (!remove && distanceSq(bullet.x, bullet.y, state.player.x, state.player.y) < (bullet.radius + 13) ** 2) {

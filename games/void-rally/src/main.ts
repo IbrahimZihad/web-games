@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { findAStarPath, type GridPoint } from "./pathfinding";
 import "./style.css";
 
 const appElement = document.getElementById("app") as HTMLElement;
@@ -95,7 +96,7 @@ let launch = () => {};
 let resize = () => {};
 let cleanUp = () => {};
 
-function postToParent(message: { type: "GAME_SCORE"; score: number } | { type: "NEXUS_READY" }) {
+function postToParent(message: { type: "GAME_SCORE"; score: number; final?: boolean } | { type: "NEXUS_READY" }) {
   if (window.parent !== window) window.parent.postMessage(message, "*");
 }
 
@@ -158,6 +159,8 @@ interface CrashParticle { mesh: THREE.Mesh; velocity: THREE.Vector3; life: numbe
 
 const LANES = [-6.75, -2.25, 2.25, 6.75];
 const PLAYER_Z = 4;
+const RIVAL_GRID_ROWS = 10;
+const RIVAL_ROW_LENGTH = 8.5;
 
 function initialize() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -343,6 +346,12 @@ function initialize() {
   player.position.set(LANES[1], 0, PLAYER_Z);
   scene.add(player);
 
+  const rival = player.clone(true);
+  rival.name = "a-star-rival";
+  rival.scale.setScalar(0.72);
+  rival.position.set(LANES[2], 0, -28);
+  scene.add(rival);
+
   const barrierGeometry = new THREE.BoxGeometry(2.75, 1.05, 0.92);
   const hazardGeometry = new THREE.BoxGeometry(2.82, 0.13, 0.96);
   const barrierMaterial = new THREE.MeshStandardMaterial({ color: 0x24182d, metalness: 0.65, roughness: 0.4 });
@@ -413,6 +422,8 @@ function initialize() {
   let lastPostedScore = -1;
   let lastScorePost = 0;
   let swipeStart: { x: number; y: number } | null = null;
+  let rivalPath: GridPoint[] = [];
+  let rivalReplanIn = 0;
   let destroyed = false;
 
   function postScore(force = false) {
@@ -471,6 +482,11 @@ function initialize() {
     player.visible = true;
     player.position.set(LANES[lane], 0, PLAYER_Z);
     player.rotation.set(0, 0, 0);
+    rival.visible = true;
+    rival.position.set(LANES[2], 0, -28);
+    rival.rotation.set(0, 0, 0);
+    rivalPath = [];
+    rivalReplanIn = 0;
     for (const obstacle of obstacles) {
       obstacle.active = false;
       obstacle.group.visible = false;
@@ -526,6 +542,7 @@ function initialize() {
     boosting = false;
     shake = 1;
     player.visible = false;
+    rival.visible = false;
     crashParticles.forEach((particle, index) => {
       const angle = (index / crashParticles.length) * Math.PI * 2;
       particle.mesh.position.copy(player.position).add(new THREE.Vector3(0, 0.6, 0));
@@ -546,6 +563,7 @@ function initialize() {
     finalDetail.textContent = `${(distance / 1000).toFixed(2)} km travelled · ${dodged} clean dodges · best ${bestScore.toLocaleString()}`;
     gameoverPanel.hidden = false;
     postScore(true);
+    postToParent({ type: "GAME_SCORE", score: Math.floor(scoreValue), final: true });
   }
 
   function spawnRow() {
@@ -577,6 +595,73 @@ function initialize() {
         pickup.group.visible = true;
         pickup.group.position.set(LANES[freeLane], 1.05, -198);
       }
+    }
+  }
+
+  function nearestLane(x: number): number {
+    let nearest = 0;
+    for (let index = 1; index < LANES.length; index += 1) {
+      if (Math.abs(LANES[index] - x) < Math.abs(LANES[nearest] - x)) nearest = index;
+    }
+    return nearest;
+  }
+
+  function rivalCellBlocked(lane: number, row: number): boolean {
+    const z = rival.position.z - row * RIVAL_ROW_LENGTH;
+    return obstacles.some((obstacle) =>
+      obstacle.active && obstacle.lane === lane && Math.abs(obstacle.group.position.z - z) < RIVAL_ROW_LENGTH * 0.62,
+    );
+  }
+
+  function replanRival(): void {
+    const startLane = nearestLane(rival.position.x);
+    rivalPath = [];
+    if (rivalCellBlocked(startLane, 0)) {
+      const escapeLane = [0, 1, 2, 3]
+        .filter((lane) => !rivalCellBlocked(lane, 0))
+        .sort((left, right) => Math.abs(left - startLane) - Math.abs(right - startLane))[0];
+      if (escapeLane !== undefined) rivalPath = [{ x: startLane, y: 0 }, { x: escapeLane, y: 1 }];
+      return;
+    }
+
+    const goalLanes = [0, 1, 2, 3].sort((left, right) => Math.abs(left - startLane) - Math.abs(right - startLane));
+    for (const goalLane of goalLanes) {
+      const path = findAStarPath(
+        { x: startLane, y: 0 },
+        { x: goalLane, y: RIVAL_GRID_ROWS - 1 },
+        LANES.length,
+        RIVAL_GRID_ROWS,
+        (x, y) => rivalCellBlocked(x, y),
+      );
+      if (path) {
+        rivalPath = path;
+        return;
+      }
+    }
+  }
+
+  function updateRival(dt: number) {
+    rivalReplanIn -= dt;
+    if (rivalReplanIn <= 0) {
+      replanRival();
+      rivalReplanIn = 0.25;
+    }
+    const waypoint = rivalPath.find((point) => point.y >= 2) ?? rivalPath[rivalPath.length - 1];
+    const targetX = waypoint ? LANES[waypoint.x] : rival.position.x;
+    const previousX = rival.position.x;
+    rival.position.x += (targetX - rival.position.x) * (1 - Math.exp(-dt * 5.5));
+    rival.position.z -= Math.max(20, speed * 0.74) * dt;
+    rival.position.y = 0.04 + Math.sin(performance.now() * 0.003) * 0.03;
+    const lateralVelocity = (rival.position.x - previousX) / Math.max(dt, 0.001);
+    rival.rotation.z += ((-lateralVelocity * 0.018) - rival.rotation.z) * (1 - Math.exp(-dt * 8));
+    if (rival.position.z < -108) {
+      const startLane = nearestLane(rival.position.x);
+      const safeLane = [0, 1, 2, 3]
+        .filter((lane) => !obstacles.some((obstacle) => obstacle.active && obstacle.lane === lane && Math.abs(obstacle.group.position.z + 28) < 14))
+        .sort((left, right) => Math.abs(left - startLane) - Math.abs(right - startLane))[0] ?? startLane;
+      rival.position.set(LANES[safeLane], 0, -28);
+      rivalPath = [];
+      rivalReplanIn = 0;
     }
   }
 
@@ -716,6 +801,7 @@ function initialize() {
       spawnTimer = Math.max(0.44, 1.18 - distance / 6500) * (0.84 + Math.random() * 0.3);
     }
     updateRoad(dt, speed);
+    updateRival(dt);
     updateObstacles(dt);
     if (state === "running") updatePickups(dt, time);
     updateCrash(dt);

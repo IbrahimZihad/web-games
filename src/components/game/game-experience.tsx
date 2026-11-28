@@ -6,16 +6,17 @@ import Link from "next/link";
 import {
   Bookmark, Building2, CalendarDays, Check, ChevronRight, Expand, Gamepad2,
   Heart, LoaderCircle, Maximize, MessageCircle, Minimize, Monitor, Play,
-  RotateCcw, Share2, Smartphone, Star, ThumbsDown, ThumbsUp, X,
+  RotateCcw, Share2, Smartphone, Star, ThumbsDown, ThumbsUp, Trophy,
+  UserCheck, UserPlus, X,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useApp } from "@/components/providers";
 import { useGamePresence } from "@/components/realtime-provider";
 import { GameGrid } from "@/components/game-row";
-import { graphqlRequest } from "@/lib/client-graphql";
+import { gameFragment, graphqlRequest } from "@/lib/client-graphql";
 import { cn, formatCompact, formatDate } from "@/lib/format";
-import type { CommentDTO, GameDTO, VoteType } from "@/lib/types";
+import type { CommentDTO, GameDTO, LeaderboardEntryDTO, VoteType } from "@/lib/types";
 
 const ratioClasses: Record<GameDTO["aspectRatio"], string> = {
   RATIO_16_9: "aspect-video",
@@ -53,9 +54,17 @@ export function GameExperience({ game }: { game: GameDTO }) {
   const [commentBody, setCommentBody] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
   const [score, setScore] = useState<number | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntryDTO[]>([]);
+  const [recommendations, setRecommendations] = useState<GameDTO[]>([]);
+  const [followingIds, setFollowingIds] = useState<Set<number>>(() => new Set());
+  const [followPending, setFollowPending] = useState<number | null>(null);
   const livePlayers = useGamePresence(game.id, playing);
   const viewportRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const scoreChainRef = useRef<Promise<void>>(Promise.resolve());
+  const lastSubmittedScoreRef = useRef(-1);
+  const lastScoreSubmitAtRef = useRef(0);
+  const scoreErrorNotifiedRef = useRef(false);
   const saved = isFavorite(game.id);
   const immersive = fullscreen || fullscreenFallback;
 
@@ -100,10 +109,89 @@ export function GameExperience({ game }: { game: GameDTO }) {
     return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", onKeyDown); };
   }, [theater]);
 
+  const refreshLeaderboard = useCallback(async () => {
+    try {
+      const data = await graphqlRequest<{ leaderboard: LeaderboardEntryDTO[] }>(
+        `query GameLeaderboard($gameId: ID!) { leaderboard(gameId: $gameId, limit: 5) { rank score user { id username avatarUrl role } } }`,
+        { gameId: String(game.id) },
+      );
+      setLeaderboard(data.leaderboard);
+    } catch {
+      setLeaderboard([]);
+    }
+  }, [game.id]);
+
+  const loadSocialGraph = useCallback(async () => {
+    if (!user) {
+      setFollowingIds(new Set());
+      setRecommendations([]);
+      return;
+    }
+    try {
+      const data = await graphqlRequest<{ myFollowing: { id: string }[]; networkRecommendations: GameDTO[] }>(
+        `query PlayerNetwork($limit: Int) {
+          myFollowing { id username avatarUrl role }
+          networkRecommendations(limit: $limit) { ...GameFields }
+        }
+        ${gameFragment}`,
+        { limit: 6 },
+      );
+      setFollowingIds(new Set(data.myFollowing.map((player) => Number(player.id))));
+      setRecommendations(data.networkRecommendations.map((item) => ({
+        ...item,
+        id: Number(item.id),
+        category: { ...item.category, id: Number(item.category.id) },
+        tags: item.tags.map((tag) => ({ ...tag, id: Number(tag.id) })),
+      })));
+    } catch {
+      setRecommendations([]);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => { void refreshLeaderboard(); });
+    return () => window.cancelAnimationFrame(frame);
+  }, [refreshLeaderboard]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => { void loadSocialGraph(); });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loadSocialGraph]);
+
+  const submitScore = useCallback((value: number, force = false) => {
+    if (!user) return;
+    const nextScore = Math.floor(value);
+    if (!Number.isSafeInteger(nextScore) || nextScore < 0 || nextScore > 999_999_999 || nextScore <= lastSubmittedScoreRef.current) return;
+    const now = Date.now();
+    if (!force && now - lastScoreSubmitAtRef.current < 3_000) return;
+    lastScoreSubmitAtRef.current = now;
+    scoreChainRef.current = scoreChainRef.current.then(async () => {
+      if (nextScore <= lastSubmittedScoreRef.current) return;
+      try {
+        const data = await graphqlRequest<{ submitScore: { score: number } }>(
+          `mutation SaveRunScore($gameId: ID!, $score: Int!) { submitScore(gameId: $gameId, score: $score) { gameId userId score updatedAt } }`,
+          { gameId: String(game.id), score: nextScore },
+        );
+        lastSubmittedScoreRef.current = data.submitScore.score;
+        scoreErrorNotifiedRef.current = false;
+        void refreshLeaderboard();
+      } catch (error) {
+        if (!scoreErrorNotifiedRef.current) {
+          scoreErrorNotifiedRef.current = true;
+          notify(error instanceof Error ? error.message : "Your score could not be saved.", "error");
+        }
+      }
+    });
+  }, [game.id, notify, refreshLeaderboard, user]);
+
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== iframeRef.current?.contentWindow) return;
-      if (event.data?.type === "GAME_SCORE" && Number.isFinite(event.data.score)) setScore(Number(event.data.score));
+      if (event.data?.type === "GAME_SCORE" && Number.isFinite(event.data.score)) {
+        const nextScore = Math.max(0, Math.floor(Number(event.data.score)));
+        setScore(nextScore);
+        submitScore(nextScore, event.data.final === true);
+      }
       if (event.data?.type === "NEXUS_READY") {
         setLoading(false);
         iframeRef.current?.contentWindow?.postMessage({ type: "NEXUS_PLAY" }, "*");
@@ -111,7 +199,7 @@ export function GameExperience({ game }: { game: GameDTO }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [submitScore]);
 
   async function startGame() {
     setPlaying(true);
@@ -188,6 +276,36 @@ export function GameExperience({ game }: { game: GameDTO }) {
       notify("Game link copied to clipboard.", "success");
     } catch {
       notify("Copy the page URL to share this game.", "info");
+    }
+  }
+
+  async function toggleFollow(playerId: number) {
+    if (!user) {
+      openAuth("login");
+      return;
+    }
+    if (playerId === user.id || followPending !== null) return;
+    setFollowPending(playerId);
+    const following = followingIds.has(playerId);
+    try {
+      await graphqlRequest<{ followUser: boolean; unfollowUser: boolean }>(
+        following
+          ? `mutation UnfollowPlayer($userId: ID!) { unfollowUser(userId: $userId) }`
+          : `mutation FollowPlayer($userId: ID!) { followUser(userId: $userId) }`,
+        { userId: String(playerId) },
+      );
+      setFollowingIds((current) => {
+        const next = new Set(current);
+        if (following) next.delete(playerId);
+        else next.add(playerId);
+        return next;
+      });
+      await loadSocialGraph();
+      notify(following ? "Player unfollowed." : "Player followed.", "success");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "The follow could not be updated.", "error");
+    } finally {
+      setFollowPending(null);
     }
   }
 
@@ -315,7 +433,7 @@ export function GameExperience({ game }: { game: GameDTO }) {
               {comments.map((comment) => (
                 <article key={comment.id} className="flex gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-violet-400/80 to-indigo-600 text-xs font-black text-white">{comment.user.username.slice(0, 1).toUpperCase()}</span>
-                  <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-zinc-200">{comment.user.username}</p>{comment.user.role === "ADMIN" && <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-violet-300">Admin</span>}<time className="text-[11px] text-zinc-600">{formatDate(comment.createdAt)}</time></div><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-zinc-400">{comment.body}</p></div>
+                  <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-zinc-200">{comment.user.username}</p>{comment.user.role === "ADMIN" && <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-violet-300">Admin</span>}<time className="text-[11px] text-zinc-600">{formatDate(comment.createdAt)}</time>{user && Number(comment.user.id) !== user.id && <button type="button" onClick={() => toggleFollow(Number(comment.user.id))} disabled={followPending !== null} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold text-zinc-500 transition hover:bg-white/5 hover:text-violet-300 disabled:opacity-50" aria-label={`${followingIds.has(Number(comment.user.id)) ? "Unfollow" : "Follow"} ${comment.user.username}`}>{followingIds.has(Number(comment.user.id)) ? <UserCheck size={12} /> : <UserPlus size={12} />}{followingIds.has(Number(comment.user.id)) ? "Following" : "Follow"}</button>}</div><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-zinc-400">{comment.body}</p></div>
                 </article>
               ))}
               {!comments.length && <p className="py-6 text-center text-sm text-zinc-600">No comments yet. Be the first to share your thoughts.</p>}
@@ -331,11 +449,28 @@ export function GameExperience({ game }: { game: GameDTO }) {
             <div className="flex items-center gap-3">{game.supportsMobile ? <Smartphone size={16} className="text-emerald-500" /> : <Monitor size={16} className="text-zinc-600" />}<div><dt className="text-[11px] text-zinc-600">Best played on</dt><dd className="mt-0.5 font-semibold text-zinc-300">{game.supportsMobile ? "Desktop & mobile" : "Desktop"}</dd></div></div>
             <div className="flex items-center gap-3"><Heart size={16} className="text-rose-400" /><div><dt className="text-[11px] text-zinc-600">Community rating</dt><dd className="mt-0.5 font-semibold text-zinc-300">{formatCompact(game.likesCount)} likes</dd></div></div>
           </dl></div>
+          <div className="surface-card p-5">
+            <div className="mb-4 flex items-center gap-2"><Trophy size={16} className="text-amber-300" /><h3 className="text-sm font-bold text-white">Leaderboard</h3></div>
+            {leaderboard.length ? (
+              <ol className="space-y-3">
+                {leaderboard.map((entry) => (
+                  <li key={entry.user.id} className={cn("flex items-center gap-3", user && Number(entry.user.id) === user.id && "rounded-lg bg-violet-500/10 px-2 py-1.5")}>
+                    <span className="w-4 text-center text-xs font-black text-zinc-600">{entry.rank}</span>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/5 text-xs font-black text-zinc-300">{entry.user.username.slice(0, 1).toUpperCase()}</span>
+                    <span className="min-w-0 flex-1 truncate text-xs font-semibold text-zinc-300">{entry.user.username}</span>
+                    <span className="text-xs font-black tabular-nums text-amber-200">{formatCompact(entry.score)}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="text-xs leading-5 text-zinc-500">No ranked runs yet. Sign in and set the first score.</p>}
+            <p className="mt-4 border-t border-white/[0.06] pt-3 text-[11px] leading-5 text-zinc-600">{user ? "Your best score is saved automatically while you play." : "Sign in to save your best runs and climb the board."}</p>
+          </div>
           <div className="rounded-xl border border-violet-400/10 bg-gradient-to-br from-violet-500/10 to-transparent p-5"><p className="text-sm font-bold text-violet-200">Play together</p><p className="mt-2 text-xs leading-5 text-zinc-500">Challenge a friend to beat your score. Every run is a new chance to climb the leaderboard of your own life.</p><button onClick={share} className="secondary-button mt-4 w-full py-2.5 text-xs"><Share2 size={14} />Share this game</button></div>
         </aside>
       </div>
 
       {game.similarGames.length > 0 && <section className="mt-14 border-t border-white/[0.07] pt-9"><h2 className="mb-5 text-2xl font-bold tracking-tight text-white">You might also like</h2><GameGrid games={game.similarGames} /></section>}
+      {recommendations.length > 0 && <section className="mt-14 border-t border-white/[0.07] pt-9"><h2 className="mb-5 text-2xl font-bold tracking-tight text-white">From players you follow</h2><p className="-mt-3 mb-5 text-sm text-zinc-500">Discover favorites across your player network.</p><GameGrid games={recommendations} /></section>}
     </div>
   );
 }

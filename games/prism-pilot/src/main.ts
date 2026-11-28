@@ -96,7 +96,7 @@ function formatScore(value: number) {
   return Math.max(0, Math.floor(value)).toString().padStart(6, "0");
 }
 
-function postToParent(message: { type: "GAME_SCORE"; score: number } | { type: "NEXUS_READY" }) {
+function postToParent(message: { type: "GAME_SCORE"; score: number; final?: boolean } | { type: "NEXUS_READY" }) {
   if (window.parent !== window) window.parent.postMessage(message, "*");
 }
 
@@ -241,7 +241,7 @@ function updateHud(snapshot: SimulationSnapshot) {
     finalDetail.textContent = snapshot.score > runBestBaseline && snapshot.score > 0
       ? "New personal best. The prism core is burning brighter than ever."
       : `Best score ${bestScore.toLocaleString()}. The void remembers every pilot.`;
-    postToParent({ type: "GAME_SCORE", score: snapshot.score });
+    postToParent({ type: "GAME_SCORE", score: snapshot.score, final: true });
   }
   previousStatus = snapshot.status;
 }

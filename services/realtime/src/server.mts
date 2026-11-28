@@ -226,8 +226,55 @@ io.on("connection", (socket: Socket) => {
     });
   });
 
+  socket.on("matchmaking:queue", (payload: unknown) => {
+    enqueueEvent(socket, () => {
+      if (!socket.connected) return;
+      const input = payload && typeof payload === "object" ? payload as { gameId?: unknown; skill?: unknown } : {};
+      const gameId = Number(input.gameId);
+      const skill = Number(input.skill ?? 0);
+      if (!Number.isSafeInteger(gameId) || gameId <= 0 || !Number.isFinite(skill)) {
+        socket.emit("matchmaking:error", { message: "A valid game id and skill rating are required." });
+        return;
+      }
+      if (rooms.getSession(socket.id)?.roomId) {
+        socket.emit("matchmaking:error", { message: "Leave your current room before queueing again." });
+        return;
+      }
+      const result = matchmaking.enqueue({
+        socketId: socket.id,
+        userId: socket.data.user?.id ?? null,
+        username: socket.data.user?.username ?? `Guest-${socket.id.slice(0, 4)}`,
+        skill: Math.max(0, Math.min(9_999, Math.round(skill))),
+        gameId,
+      });
+      socket.emit("matchmaking:queued", { queued: result.queued, position: result.position });
+      emitMatches(result.matches);
+    });
+  });
+
+  socket.on("matchmaking:cancel", () => {
+    enqueueEvent(socket, () => {
+      socket.emit("matchmaking:cancelled", { cancelled: matchmaking.cancel(socket.id) });
+    });
+  });
+
+  socket.on("matchmaking:leave", () => {
+    enqueueEvent(socket, () => {
+      const roomId = matchmaking.leaveRoom(socket.id);
+      if (roomId) {
+        socket.leave(roomId);
+        socket.emit("matchmaking:left", { roomId });
+        io.to(roomId).emit("matchmaking:opponent-left", { roomId });
+      }
+    });
+  });
+
   socket.on("disconnect", () => {
     clearInterval(heartbeat);
+    const previousRoomId = rooms.getSession(socket.id)?.roomId ?? null;
+    matchmaking.disconnect(socket.id);
+    rooms.unregisterSession(socket.id);
+    if (previousRoomId) io.to(previousRoomId).emit("matchmaking:opponent-left", { roomId: previousRoomId });
     const previousGameId = gameId;
     void presence.leave(socket.id, previousGameId).then((result) => {
       if (previousGameId !== null) broadcastPresence(previousGameId, result.gameCount);
@@ -245,6 +292,7 @@ async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
   console.log(`${signal} received; stopping Nexus realtime service.`);
+  eventQueue.clear();
   await new Promise<void>((resolveClose) => io.close(() => resolveClose()));
   await presence.close();
   await Promise.all([

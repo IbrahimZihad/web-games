@@ -24,8 +24,9 @@ export class LeaderboardStore {
   private lastErrorAt = 0;
 
   constructor() {
-    this.mode = process.env.REDIS_URL ? "redis" : "local";
-    this.redis = this.mode === "redis" ? new Redis(process.env.REDIS_URL, {
+    const redisUrl = process.env.REDIS_URL;
+    this.mode = redisUrl ? "redis" : "local";
+    this.redis = redisUrl ? new Redis(redisUrl, {
       lazyConnect: true,
       enableOfflineQueue: false,
       maxRetriesPerRequest: 1,

@@ -24,7 +24,7 @@ export interface MatchmakingQueueResult {
 
 export class MatchmakingService {
   private readonly incoming = new FifoQueue<MatchmakingPlayer>();
-  private readonly skillQueues = new Map<number, PriorityQueue<MatchmakingPlayer>>();
+  private readonly skillQueues = new Map<number, Map<number, PriorityQueue<MatchmakingPlayer>>>();
   private readonly queued = new Set<string>();
 
   constructor(
@@ -46,9 +46,12 @@ export class MatchmakingService {
   cancel(socketId: string): boolean {
     if (!this.queued.delete(socketId)) return false;
     this.incoming.remove((entry) => entry.socketId === socketId);
-    for (const [skill, queue] of this.skillQueues) {
-      queue.remove((entry) => entry.socketId === socketId);
-      if (queue.size === 0) this.skillQueues.delete(skill);
+    for (const [gameId, gameQueues] of this.skillQueues) {
+      for (const [skill, queue] of gameQueues) {
+        queue.remove((entry) => entry.socketId === socketId);
+        if (queue.size === 0) gameQueues.delete(skill);
+      }
+      if (gameQueues.size === 0) this.skillQueues.delete(gameId);
     }
     return true;
   }
@@ -71,11 +74,13 @@ export class MatchmakingService {
     while (this.incoming.size > 0) {
       const entry = this.incoming.dequeue();
       if (!entry) break;
-      const queue = this.skillQueues.get(entry.skill) ?? new PriorityQueue<MatchmakingPlayer>(
+      const gameQueues = this.skillQueues.get(entry.gameId) ?? new Map<number, PriorityQueue<MatchmakingPlayer>>();
+      const queue = gameQueues.get(entry.skill) ?? new PriorityQueue<MatchmakingPlayer>(
         (left, right) => left.queuedAt - right.queuedAt || left.socketId.localeCompare(right.socketId),
       );
       queue.push(entry);
-      this.skillQueues.set(entry.skill, queue);
+      gameQueues.set(entry.skill, queue);
+      this.skillQueues.set(entry.gameId, gameQueues);
       const match = this.findMatch(entry);
       if (match) matches.push(match);
     }
@@ -83,15 +88,17 @@ export class MatchmakingService {
   }
 
   private findMatch(entry: MatchmakingPlayer): MatchmakingMatch | null {
+    const gameQueues = this.skillQueues.get(entry.gameId);
+    if (!gameQueues) return null;
     let opponent: MatchmakingPlayer | undefined;
     let opponentQueue: PriorityQueue<MatchmakingPlayer> | undefined;
     let smallestGap = Number.POSITIVE_INFINITY;
-    for (const [skill, queue] of this.skillQueues) {
-      if (Math.abs(skill - entry.skill) > this.maxSkillGap) continue;
+    for (const queue of gameQueues.values()) {
       const candidate = queue.peek();
-      if (!candidate || candidate.socketId === entry.socketId || candidate.gameId !== entry.gameId) continue;
+      if (!candidate || candidate.socketId === entry.socketId) continue;
       const gap = Math.abs(candidate.skill - entry.skill);
-      if (gap < smallestGap || (gap === smallestGap && candidate.queuedAt < (opponent?.queuedAt ?? Number.POSITIVE_INFINITY)) {
+      if (gap > this.maxSkillGap) continue;
+      if (gap < smallestGap || (gap === smallestGap && candidate.queuedAt < (opponent?.queuedAt ?? Number.POSITIVE_INFINITY))) {
         opponent = candidate;
         opponentQueue = queue;
         smallestGap = gap;
@@ -100,10 +107,11 @@ export class MatchmakingService {
     if (!opponent || !opponentQueue) return null;
 
     opponentQueue.pop();
-    const entryQueue = this.skillQueues.get(entry.skill);
+    const entryQueue = gameQueues.get(entry.skill);
     entryQueue?.remove((candidate) => candidate.socketId === entry.socketId);
-    if (opponentQueue.size === 0) this.skillQueues.delete(opponent.skill);
-    if (entryQueue?.size === 0) this.skillQueues.delete(entry.skill);
+    if (opponentQueue.size === 0) gameQueues.delete(opponent.skill);
+    if (entryQueue?.size === 0) gameQueues.delete(entry.skill);
+    if (gameQueues.size === 0) this.skillQueues.delete(entry.gameId);
     this.queued.delete(opponent.socketId);
     this.queued.delete(entry.socketId);
 
@@ -116,15 +124,19 @@ export class MatchmakingService {
   private positionOf(socketId: string): number {
     let position = 0;
     let queuedAt = Number.POSITIVE_INFINITY;
-    for (const queue of this.skillQueues.values()) {
-      for (const entry of queue.values()) {
-        if (entry.socketId === socketId) queuedAt = entry.queuedAt;
+    for (const gameQueues of this.skillQueues.values()) {
+      for (const queue of gameQueues.values()) {
+        for (const entry of queue.values()) {
+          if (entry.socketId === socketId) queuedAt = entry.queuedAt;
+        }
       }
     }
     if (!Number.isFinite(queuedAt)) return 0;
-    for (const queue of this.skillQueues.values()) {
-      for (const entry of queue.values()) {
-        if (entry.queuedAt < queuedAt) position += 1;
+    for (const gameQueues of this.skillQueues.values()) {
+      for (const queue of gameQueues.values()) {
+        for (const entry of queue.values()) {
+          if (entry.queuedAt < queuedAt) position += 1;
+        }
       }
     }
     return position + 1;
