@@ -13,21 +13,24 @@ const common = {
   time: true,
 };
 
+const webPorts = [3002, 3003, 3004, 3005];
+const webApps = webPorts.map((port, index) => ({
+  ...common,
+  name: index === 0 ? "nexus-web" : `nexus-web-${index + 1}`,
+  script: "node_modules/next/dist/bin/next",
+  args: `start -p ${port} --keepAliveTimeout 65000`,
+  exec_mode: "fork",
+  instances: 1,
+  node_args: "--max-old-space-size=768",
+  max_memory_restart: "1536M",
+  env: { NODE_ENV: "production" },
+  error_file: log(index === 0 ? "web-error.log" : `web-${port}-error.log`),
+  out_file: log(index === 0 ? "web-out.log" : `web-${port}-out.log`),
+}));
+
 module.exports = {
   apps: [
-    {
-      ...common,
-      name: "nexus-web",
-      script: "node_modules/next/dist/bin/next",
-      args: "start -p 3002 --keepAliveTimeout 65000",
-      exec_mode: "fork",
-      instances: 1,
-      node_args: "--max-old-space-size=1024",
-      max_memory_restart: "2G",
-      env: { NODE_ENV: "production" },
-      error_file: log("web-error.log"),
-      out_file: log("web-out.log"),
-    },
+    ...webApps,
     {
       ...common,
       name: "nexus-realtime",

@@ -71,7 +71,7 @@ function getRedis(): Promise<Redis | null> {
 }
 
 function cleanupLocalEntries(now: number): void {
-  if (entries.size < MAX_LOCAL_ENTRIES && now - lastCleanupAt < LOCAL_CLEANUP_INTERVAL_MS) return;
+  if (now - lastCleanupAt < LOCAL_CLEANUP_INTERVAL_MS) return;
   lastCleanupAt = now;
 
   let overflow = Math.max(entries.size - MAX_LOCAL_ENTRIES, 0);

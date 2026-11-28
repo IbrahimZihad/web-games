@@ -46,7 +46,7 @@ async function readBody(response) {
 let staticAssetPath;
 for (const path of publicPaths) {
   const firstResponse = await fetch(`${baseUrl}${path}`, { headers: { Accept: "text/html" } });
-  const first = printResponse(`${path} (first)`, firstResponse);
+  printResponse(`${path} (first)`, firstResponse);
   const html = await readBody(firstResponse);
   if (!staticAssetPath) {
     staticAssetPath = html.match(/(?:src|href)="(\/_next\/static\/[^"]+)"/)?.[1];

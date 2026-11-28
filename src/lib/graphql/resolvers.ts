@@ -203,12 +203,13 @@ export const resolvers = {
       );
 
       const gameId = parseId(args.gameId);
-      const game = await prisma.game.findUnique({ where: { id: gameId }, select: { status: true } });
-      if (!game || game.status !== "PUBLISHED") fail("Game not found.", "NOT_FOUND");
-
-      await prisma.playHistory.create({
-        data: { gameId, userId: context.user?.id, sessionFingerprint: fingerprint, countedAt: null },
-      });
+      const inserted = await prisma.$executeRaw`
+        INSERT INTO PlayHistory (gameId, userId, sessionFingerprint, countedAt)
+        SELECT id, ${context.user?.id ?? null}, ${fingerprint}, NULL
+        FROM Game
+        WHERE id = ${gameId} AND status = 'PUBLISHED'
+      `;
+      if (inserted === 0) fail("Game not found.", "NOT_FOUND");
       return true;
     },
     toggleFavorite: async (_parent: unknown, args: { gameId: string }, context: GraphQLContext) => {
