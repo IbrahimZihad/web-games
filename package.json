@@ -23,7 +23,10 @@
     "db:setup": "node scripts/setup-local-db.mjs",
     "worker:play-counts": "tsx scripts/play-count-worker.mts",
     "k6:smoke": "k6 run scripts/k6/smoke.js",
-    "k6:load": "k6 run scripts/k6/load.js"
+    "k6:load": "k6 run scripts/k6/load.js",
+    "cdn:configure": "node scripts/configure-cdn.mjs",
+    "cdn:apply": "node scripts/configure-cdn.mjs --apply",
+    "cdn:verify": "node scripts/verify-cdn.mjs"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.9.1",

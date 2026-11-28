@@ -1,0 +1,117 @@
+{
+  "name": "Nexus Play cache rules",
+  "description": "Cache public catalog and game assets while bypassing authenticated, API, admin, and realtime traffic.",
+  "rules": [
+    {
+      "ref": "nexus-bypass-methods",
+      "description": "Bypass non-read methods",
+      "expression": "not http.request.method in {\"GET\" \"HEAD\"}",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": false
+      }
+    },
+    {
+      "ref": "nexus-bypass-private",
+      "description": "Bypass APIs, admin, realtime, cookies, and authorization",
+      "expression": "starts_with(http.request.uri.path, \"/api/\") or http.request.uri.path eq \"/admin\" or starts_with(http.request.uri.path, \"/admin/\") or starts_with(http.request.uri.path, \"/socket.io/\") or http.request.headers[\"cookie\"][0] ne \"\" or http.request.headers[\"authorization\"][0] ne \"\"",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": false
+      }
+    },
+    {
+      "ref": "nexus-bypass-rsc",
+      "description": "Bypass Next.js prefetch and personalized RSC responses",
+      "expression": "http.request.headers[\"rsc\"][0] ne \"\" or http.request.headers[\"next-router-prefetch\"][0] ne \"\" or http.request.headers[\"next-router-state-tree\"][0] ne \"\" or http.request.headers[\"next-router-segment-prefetch\"][0] ne \"\" or http.request.headers[\"purpose\"][0] eq \"prefetch\"",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": false
+      }
+    },
+    {
+      "ref": "nexus-cache-next-static",
+      "description": "Cache immutable Next.js static assets for one year",
+      "expression": "starts_with(http.request.uri.path, \"/_next/static/\")",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": true,
+        "edge_ttl": {
+          "mode": "override_origin",
+          "default": 31536000
+        },
+        "browser_ttl": {
+          "mode": "override_origin",
+          "default": 31536000
+        },
+        "respect_strong_etags": true,
+        "cache_key": {
+          "cache_deception_armor": true
+        }
+      }
+    },
+    {
+      "ref": "nexus-cache-game-assets",
+      "description": "Cache uploaded game cartridges for one hour",
+      "expression": "starts_with(http.request.uri.path, \"/uploads/games/\")",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": true,
+        "edge_ttl": {
+          "mode": "override_origin",
+          "default": 3600
+        },
+        "browser_ttl": {
+          "mode": "respect_origin"
+        },
+        "respect_strong_etags": true,
+        "cache_key": {
+          "cache_deception_armor": true
+        }
+      }
+    },
+    {
+      "ref": "nexus-cache-static",
+      "description": "Cache public static file types for seven days",
+      "expression": "http.request.uri.path.extension in {\"css\" \"js\" \"mjs\" \"json\" \"png\" \"jpg\" \"jpeg\" \"gif\" \"webp\" \"avif\" \"svg\" \"ico\" \"woff\" \"woff2\" \"ttf\" \"otf\" \"mp4\" \"webm\" \"wasm\" \"map\"}",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": true,
+        "edge_ttl": {
+          "mode": "override_origin",
+          "default": 604800
+        },
+        "browser_ttl": {
+          "mode": "respect_origin"
+        },
+        "respect_strong_etags": true,
+        "cache_key": {
+          "cache_deception_armor": true
+        }
+      }
+    },
+    {
+      "ref": "nexus-cache-public-html",
+      "description": "Cache remaining public HTML for 30 seconds at the edge",
+      "expression": "true",
+      "action": "set_cache_settings",
+      "action_parameters": {
+        "cache": true,
+        "edge_ttl": {
+          "mode": "override_origin",
+          "default": 30
+        },
+        "browser_ttl": {
+          "mode": "respect_origin"
+        },
+        "respect_strong_etags": true,
+        "serve_stale": {
+          "disable_stale_while_updating": false
+        },
+        "cache_key": {
+          "cache_deception_armor": true
+        }
+      }
+    }
+  ]
+}

@@ -101,7 +101,10 @@ Change the administrator password before exposing the portal publicly.
 | `npm run worker:play-counts` | Run BullMQ jobs when Redis is configured, otherwise the local polling fallback. |
 | `npm run start:pm2` | Start the web, realtime, and worker processes under PM2. |
 | `npm run k6:smoke` | Run the small k6 HTTP/GraphQL smoke scenario. |
-| `npm run k6:load` | Run the configurable k6 player scenario; capacity testing remains opt-in. |
+| `npm run k6:load` | Run the configurable k6 player scenario. |
+| `npm run cdn:configure` | Validate and print the managed Cloudflare cache rules without changing external state. |
+| `npm run cdn:apply` | Merge the managed cache rules into the configured Cloudflare zone. |
+| `npm run cdn:verify` | Assert public HTML/asset cache hits and private, API, RSC, and prefetch cache bypasses. |
 | `npm run lint` | Run ESLint. |
 | `npm run typecheck` | Run strict TypeScript checks. |
 | `npm test` | Run the DSA unit and regression suite. |
@@ -193,6 +196,24 @@ Uploaded files are stored under `public/uploads`. Multi-instance or serverless d
 - Search, sign-in, personalized library, admin, API, and raw uploaded-game URLs are excluded from indexing.
 - Set `NEXT_PUBLIC_APP_URL` to the final public HTTPS origin before deployment. Canonicals, sitemap URLs, structured data, and social images use this value.
 
+## CDN configuration
+
+Cloudflare is the configured CDN provider. The managed rules live in [`deploy/cdn/cloudflare/cache-rules.json`](deploy/cdn/cloudflare/cache-rules.json) and are applied by [`scripts/configure-cdn.mjs`](scripts/configure-cdn.mjs).
+
+Set these values in `.env`:
+
+- `CDN_PROVIDER=cloudflare`
+- `CDN_HOSTNAME` — the browser-facing hostname, without a scheme or path.
+- `CDN_ZONE_ID` — the Cloudflare zone ID.
+- `CDN_API_TOKEN` — a token with **Zone > Cache Rules > Edit** permission.
+- `CDN_BASE_URL` — the browser-facing CDN URL, including `https://`, used by `npm run cdn:verify` and k6.
+
+The rules cache immutable Next.js assets for one year, uploaded game cartridges for one hour, public static files for seven days, and remaining public HTML for 30 seconds. API, admin, Socket.IO, authenticated, prefetch, and Next.js RSC requests bypass the CDN cache. The apply script preserves unmanaged cache rules and replaces only rules with `nexus-*` refs.
+
+After proxying the hostname through Cloudflare, restrict origin access to Cloudflare IP ranges and include [`deploy/nginx/conf/cloudflare-realip.conf`](deploy/nginx/conf/cloudflare-realip.conf) from the Nginx `http` block so rate limits use `CF-Connecting-IP`. Do not enable that include while the origin remains directly reachable from untrusted clients.
+
+External activation requires a Cloudflare-managed hostname, zone ID, and API token. No credentials were present in the current environment, so the repository configuration is validated locally but not applied to a live zone.
+
 ## Production notes
 
 - Serve the app over HTTPS so secure session cookies are enabled.
@@ -204,4 +225,5 @@ Uploaded files are stored under `public/uploads`. Multi-instance or serverless d
 - Configure `REDIS_URL` before relying on multi-process presence, shared sorted-set leaderboards, distributed rate limits, or BullMQ. The Socket.IO Redis adapter does not make the matchmaker distributed; multi-instance matchmaking needs a separate shared queue/registry design. `DATABASE_POOL_SIZE` applies per Node process, so size the total pool against the MySQL connection limit.
 - Native monitoring configuration lives in `deploy/monitoring`. Point `OTEL_EXPORTER_OTLP_ENDPOINT` at the collector and optionally configure `NEXT_PUBLIC_SENTRY_DSN`.
 - The Nginx profile proxies `/socket.io/` to port 3001 with WebSocket upgrade headers. Add every browser-facing app origin to `REALTIME_ALLOWED_ORIGINS`; the local profile uses `http://127.0.0.1:8080` and `http://localhost:8080`. Validate it with the included Nginx binary using `scripts/start-nginx.ps1`.
-- k6 scenarios are provided but were not executed as part of this stack integration. Set `K6_BASE_URL`, `K6_GAME_ID`, and `K6_TARGET_VUS` before an explicitly authorized run.
+- The Windows Nginx profile uses one `poll` worker, 30,000 worker connections, a shared 1,024-connection Next.js upstream keepalive pool, and 65-second client/origin keepalive. PM2 starts Next.js on port 3002 with `--keepAliveTimeout 65000`, leaving port 3000 available for direct development. Loopback load generators use per-connection rate-limit buckets so a single-IP k6 run does not masquerade as 10,000 abusive clients; real client IPs remain rate-limited per IP.
+- k6 scenarios are provided in `scripts/k6`. Set `K6_BASE_URL`, `K6_GAME_ID`, `K6_GAME_SLUG`, `K6_TARGET_VUS`, `K6_RAMP_UP`, `K6_HOLD_DURATION`, and `K6_RAMP_DOWN` before a run; use a CDN URL for `K6_BASE_URL` when validating edge delivery.
