@@ -2,13 +2,17 @@
 
 ![Nexus Play — instant browser gaming](public/og.png)
 
-A CrazyGames-style HTML5 game portal built with Next.js App Router, React, TypeScript, Tailwind CSS, GraphQL Yoga, Prisma, and native MySQL 8. Express and Socket.IO provide realtime presence, Redis and BullMQ provide shared rate limits and background jobs, and Vite builds the PixiJS and Three.js game cartridges. No Docker is required or used.
+A CrazyGames-style HTML5 game portal built with Next.js App Router, React, TypeScript, Tailwind CSS, GraphQL Yoga, Prisma, and native MySQL 8. Express and Socket.IO provide realtime presence, rooms, and skill-based matchmaking; Redis and BullMQ provide shared rate limits and background jobs; and Vite builds the PixiJS and Three.js game cartridges. No Docker is required or used.
 
 ## Included
 
 - Responsive public portal with featured carousels, category browsing, search, favorites, recently played games, ratings, comments, and game detail pages.
 - Seven original playable games with keyboard and touch controls, including PixiJS Web Worker simulation and a Three.js 3D racer.
 - Lazy-loaded sandboxed game player with theater mode, fullscreen, restart, sharing, and score messages.
+- Persistent per-game leaderboards with automatic best-score submission and monotonic score updates.
+- Player follow/unfollow controls and graph-based game recommendations from followed players.
+- Realtime presence, game rooms, duplicate-safe matchmaking, and skill-based opponent selection.
+- Ten implemented data structures and algorithms integrated into runtime request, matchmaking, catalog, and gameplay paths.
 - JWT sessions in an HTTP-only cookie with PLAYER and ADMIN roles.
 - Guest favorites and play history that synchronize after sign-in.
 - Protected admin analytics, game library, four-step add/edit wizard, and category/tag management.
@@ -20,7 +24,7 @@ A CrazyGames-style HTML5 game portal built with Next.js App Router, React, TypeS
 - Node.js 20.19 or newer, or Node.js 22.12 or newer.
 - MySQL 8.0 or newer. The included local setup assumes the Windows installer location `C:\Program Files\MySQL\MySQL Server 8.0`.
 - npm.
-- Optional Redis 7 for shared rate limits, Socket.IO scale-out, and BullMQ jobs. Without Redis, rate limits and the play-count worker use bounded local fallbacks.
+- Optional Redis 7 for shared rate limits, sorted-set leaderboards, Socket.IO scale-out, and BullMQ jobs. Without Redis, rate limits, leaderboards, and the play-count worker use bounded local fallbacks; matchmaking remains process-local in either mode.
 - Optional native OpenTelemetry Collector, Prometheus, Grafana, Sentry, and k6 binaries for monitoring and test execution.
 
 ## Local setup
@@ -100,10 +104,61 @@ Change the administrator password before exposing the portal publicly.
 | `npm run k6:load` | Run the configurable k6 player scenario; capacity testing remains opt-in. |
 | `npm run lint` | Run ESLint. |
 | `npm run typecheck` | Run strict TypeScript checks. |
+| `npm test` | Run the DSA unit and regression suite. |
 | `npm run db:setup` | Configure local databases and generate `.env`. |
-| `npm run db:migrate` | Apply Prisma migrations. |
+| `npm run db:migrate` | Apply Prisma migrations during local development. |
+| `npm run db:migrate:deploy` | Apply committed Prisma migrations in production. |
 | `npm run db:seed` | Seed categories, tags, games, comments, and demo users. |
 | `npm run db:generate` | Regenerate the Prisma client. |
+
+## Data structures and algorithms
+
+The implementations below are used by application behavior, not isolated demonstrations.
+
+| Structure | Runtime use | Main files |
+| --- | --- | --- |
+| Hash Maps | Session and room registries, online-user lookup, and per-game skill buckets. | [`services/realtime/src/room-registry.ts`](services/realtime/src/room-registry.ts), [`services/realtime/src/matchmaking.ts`](services/realtime/src/matchmaking.ts) |
+| Hash Sets | Unique online users, deduplicated room membership, and duplicate queue prevention. | [`services/realtime/src/room-registry.ts`](services/realtime/src/room-registry.ts), [`services/realtime/src/matchmaking.ts`](services/realtime/src/matchmaking.ts) |
+| Queues | FIFO matchmaking intake and a bounded, serialized Socket.IO event queue. | [`services/realtime/src/queues.ts`](services/realtime/src/queues.ts), [`services/realtime/src/server.mts`](services/realtime/src/server.mts) |
+| Sorted Sets | Descending leaderboards with deterministic ties and best-only score updates; Redis sorted sets with a local fallback. | [`src/lib/leaderboard.ts`](src/lib/leaderboard.ts), [`src/lib/sorted-set.ts`](src/lib/sorted-set.ts) |
+| LRU Cache | TTL caching for frequently requested category counts, with catalog invalidation. | [`src/lib/lru-cache.ts`](src/lib/lru-cache.ts), [`src/lib/data.ts`](src/lib/data.ts) |
+| Token Bucket | Continuous-refill API rate limiting with an atomic Redis Lua implementation and local fallback. | [`src/lib/token-bucket.ts`](src/lib/token-bucket.ts), [`src/lib/rate-limit.ts`](src/lib/rate-limit.ts) |
+| Spatial Hash Grid | Bullet/enemy broad-phase collision queries inside the Prism Pilot Web Worker. | [`games/prism-pilot/src/spatial-hash.ts`](games/prism-pilot/src/spatial-hash.ts), [`games/prism-pilot/src/simulation.worker.ts`](games/prism-pilot/src/simulation.worker.ts) |
+| Priority Queues | Binary min-heaps for oldest-first selection inside each game and skill bucket. | [`services/realtime/src/queues.ts`](services/realtime/src/queues.ts), [`services/realtime/src/matchmaking.ts`](services/realtime/src/matchmaking.ts) |
+| A* | Four-neighbor grid pathfinding with a Manhattan heuristic for the Void Rally rival. | [`games/void-rally/src/pathfinding.ts`](games/void-rally/src/pathfinding.ts), [`games/void-rally/src/main.ts`](games/void-rally/src/main.ts) |
+| Graphs | Directed user/game relationships with bounded BFS distances and shortest paths for network recommendations. | [`src/lib/graph.ts`](src/lib/graph.ts), [`src/lib/data.ts`](src/lib/data.ts) |
+
+JavaScript `Map` and `Set` back the in-process hash structures. Redis sorted sets back shared leaderboard caching when configured, while MySQL remains the source of truth for scores and social follows.
+
+## Realtime and player network
+
+The realtime service exposes `GET /healthz` with its presence mode plus current `sessions`, `onlinePlayers`, `rooms`, `matchmakingQueue`, and `eventQueue` counts.
+
+Socket.IO clients can emit:
+
+- `matchmaking:queue` with `{ gameId, skill }`
+- `matchmaking:cancel`
+- `matchmaking:leave`
+
+The service responds with `matchmaking:queued`, `matchmaking:matched`, `matchmaking:cancelled`, `matchmaking:left`, `matchmaking:opponent-left`, or `matchmaking:error`. Queueing is duplicate-safe, matches only players for the same game within the configured skill gap, and removes empty rooms.
+
+GraphQL exposes:
+
+- Queries: `leaderboard(gameId, limit)`, `myFollowing`, `myFollowers`, and `networkRecommendations(limit)`.
+- Mutations: `submitScore(gameId, score)`, `followUser(userId)`, and `unfollowUser(userId)`.
+
+Leaderboards are public. Personalized queries and mutations require a valid session. Scores must be integers from `0` to `999999999`, are rate-limited per user, and can only improve a stored best score. Client-submitted scores are validated for shape, range, and rate, but are not a cryptographic anti-cheat system.
+
+## Verification
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+The test suite covers LRU recency/expiry/eviction, token-bucket bursts/refills, sorted-set ordering, FIFO and heap contracts, unique room membership, duplicate-safe and game-isolated matchmaking, spatial queries, A* detours, and graph traversal. `npm run build` also rebuilds both Vite cartridges before creating the Next.js production bundle.
 
 ## Upload API
 
@@ -146,7 +201,7 @@ Uploaded files are stored under `public/uploads`. Multi-instance or serverless d
 - Configure a trusted reverse proxy before relying on forwarded client IP headers for rate limiting.
 - Keep the `portal_session` cookie HTTP-only and do not expose the JWT secret to client code.
 - Build with `npm run build`, then run `npm run start:pm2`. The ecosystem starts Next.js, the realtime sidecar, and the play-count worker without Docker.
-- Configure `REDIS_URL` before relying on multi-process presence, distributed rate limits, or BullMQ. `DATABASE_POOL_SIZE` applies per Node process, so size the total pool against the MySQL connection limit.
+- Configure `REDIS_URL` before relying on multi-process presence, shared sorted-set leaderboards, distributed rate limits, or BullMQ. The Socket.IO Redis adapter does not make the matchmaker distributed; multi-instance matchmaking needs a separate shared queue/registry design. `DATABASE_POOL_SIZE` applies per Node process, so size the total pool against the MySQL connection limit.
 - Native monitoring configuration lives in `deploy/monitoring`. Point `OTEL_EXPORTER_OTLP_ENDPOINT` at the collector and optionally configure `NEXT_PUBLIC_SENTRY_DSN`.
 - The Nginx profile proxies `/socket.io/` to port 3001 with WebSocket upgrade headers. Add every browser-facing app origin to `REALTIME_ALLOWED_ORIGINS`; the local profile uses `http://127.0.0.1:8080` and `http://localhost:8080`. Validate it with the included Nginx binary using `scripts/start-nginx.ps1`.
 - k6 scenarios are provided but were not executed as part of this stack integration. Set `K6_BASE_URL`, `K6_GAME_ID`, and `K6_TARGET_VUS` before an explicitly authorized run.
