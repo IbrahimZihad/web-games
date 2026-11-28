@@ -14,7 +14,7 @@
     {
       "ref": "nexus-bypass-private",
       "description": "Bypass APIs, admin, realtime, cookies, and authorization",
-      "expression": "starts_with(http.request.uri.path, \"/api/\") or http.request.uri.path eq \"/admin\" or starts_with(http.request.uri.path, \"/admin/\") or starts_with(http.request.uri.path, \"/socket.io/\") or http.request.headers[\"cookie\"][0] ne \"\" or http.request.headers[\"authorization\"][0] ne \"\"",
+      "expression": "starts_with(http.request.uri.path, \"/api/\") or http.request.uri.path eq \"/api\" or http.request.uri.path eq \"/admin\" or starts_with(http.request.uri.path, \"/admin/\") or starts_with(http.request.uri.path, \"/socket.io/\") or http.request.headers[\"cookie\"][0] ne \"\" or http.request.headers[\"authorization\"][0] ne \"\"",
       "action": "set_cache_settings",
       "action_parameters": {
         "cache": false
