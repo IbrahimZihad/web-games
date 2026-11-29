@@ -61,7 +61,7 @@ export function CookiePreferencesProvider({ children }: { children: ReactNode })
       {children}
 
       {ready && !consent && !settingsOpen && (
-        <section aria-label="Cookie notice" className="fixed inset-x-4 bottom-4 z-[110] mx-auto max-w-3xl rounded-2xl border border-white/10 bg-[#141622]/95 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6">
+        <section aria-label="Cookie notice" className="fixed inset-x-4 bottom-4 z-[110] mx-auto max-w-3xl rounded-2xl border border-app-line-strong bg-app-surface/95 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6">
           <div className="flex items-start gap-4">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-violet-400/15 bg-violet-500/10 text-violet-300"><Cookie size={21} /></span>
             <div className="min-w-0 flex-1">
@@ -79,7 +79,7 @@ export function CookiePreferencesProvider({ children }: { children: ReactNode })
 
       {settingsOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title" className="relative my-auto w-full max-w-lg rounded-2xl border border-white/10 bg-[#141622] p-6 shadow-2xl shadow-violet-950/40 sm:p-8">
+          <div role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title" className="relative my-auto w-full max-w-lg rounded-2xl border border-app-line-strong bg-app-surface p-6 shadow-2xl shadow-violet-950/40 sm:p-8">
             <button ref={closeRef} type="button" onClick={() => setSettingsOpen(false)} aria-label="Close cookie settings" className="absolute right-4 top-4 rounded-lg p-2 text-zinc-500 transition hover:bg-white/5 hover:text-white"><X size={18} /></button>
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-xl bg-violet-500/10 text-violet-300"><Cookie size={20} /></span>
@@ -87,7 +87,7 @@ export function CookiePreferencesProvider({ children }: { children: ReactNode })
             </div>
 
             <div className="mt-6 space-y-3">
-              <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+              <div className="rounded-xl border border-app-line bg-app-hover p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 font-semibold text-white"><ShieldCheck size={17} className="text-emerald-300" />Strictly necessary</div>
                   <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Always active</span>
@@ -95,7 +95,7 @@ export function CookiePreferencesProvider({ children }: { children: ReactNode })
                 <p className="mt-2 text-sm leading-6 text-zinc-500"><code className="text-zinc-300">portal_session</code> keeps you signed in and protects your account. It is HTTP-only, SameSite=Lax, and expires after 7 days.</p>
               </div>
 
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-app-line bg-app-hover p-4">
                 <input type="checkbox" checked={preferencesDraft} onChange={(event) => setPreferencesDraft(event.target.checked)} className="mt-1 size-4 shrink-0 accent-violet-500" />
                 <span>
                   <span className="flex items-center gap-2 font-semibold text-white"><SlidersHorizontal size={17} className="text-violet-300" />Preferences</span>

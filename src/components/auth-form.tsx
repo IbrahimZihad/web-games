@@ -45,13 +45,13 @@ export function AuthForm({ initialMode = "login", returnPath = "/", onSuccess }:
 
   return (
     <div className="w-full">
-      <div className="mb-7 flex rounded-xl border border-white/[0.07] bg-black/20 p-1">
+      <div className="mb-7 flex rounded-xl border border-app-line bg-app-hover p-1">
         {(["login", "register"] as const).map((item) => (
           <button
             key={item}
             type="button"
             onClick={() => { setMode(item); setError(""); }}
-            className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${mode === item ? "bg-white/[0.09] text-white shadow-sm" : "text-zinc-500 hover:text-zinc-300"}`}
+            className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${mode === item ? "bg-app-surface text-app-text shadow-sm" : "text-app-muted-text hover:text-app-secondary"}`}
           >
             {item === "login" ? "Sign in" : "Create account"}
           </button>
@@ -59,11 +59,11 @@ export function AuthForm({ initialMode = "login", returnPath = "/", onSuccess }:
       </div>
 
       <div className="mb-6">
-        <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-violet-300">
+        <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-app-accent">
           <Sparkles size={14} /> {mode === "login" ? "Welcome back" : "Join the community"}
         </p>
-        <h2 className="text-2xl font-bold tracking-tight text-white">{mode === "login" ? "Your next game is waiting." : "Create your player profile."}</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-400">
+        <h2 className="text-2xl font-bold tracking-tight text-app-text">{mode === "login" ? "Your next game is waiting." : "Create your player profile."}</h2>
+        <p className="mt-2 text-sm leading-6 text-app-secondary">
           {mode === "login" ? "Sign in to sync favorites, history, ratings, and comments." : "Save your progress across devices and join the conversation."}
         </p>
       </div>
@@ -71,7 +71,7 @@ export function AuthForm({ initialMode = "login", returnPath = "/", onSuccess }:
       <form onSubmit={submit} className="space-y-4">
         {mode === "register" && (
           <label className="block">
-            <span className="mb-2 block text-xs font-semibold text-zinc-300">Username</span>
+            <span className="mb-2 block text-xs font-semibold text-app-secondary">Username</span>
             <input
               value={username}
               onChange={(event) => setUsername(event.target.value)}
@@ -85,7 +85,7 @@ export function AuthForm({ initialMode = "login", returnPath = "/", onSuccess }:
           </label>
         )}
         <label className="block">
-          <span className="mb-2 block text-xs font-semibold text-zinc-300">Email address</span>
+          <span className="mb-2 block text-xs font-semibold text-app-secondary">Email address</span>
           <input
             type="email"
             value={email}
@@ -97,7 +97,7 @@ export function AuthForm({ initialMode = "login", returnPath = "/", onSuccess }:
           />
         </label>
         <label className="block">
-          <span className="mb-2 block text-xs font-semibold text-zinc-300">Password</span>
+          <span className="mb-2 block text-xs font-semibold text-app-secondary">Password</span>
           <span className="relative block">
             <input
               type={showPassword ? "text" : "password"}
@@ -114,14 +114,14 @@ export function AuthForm({ initialMode = "login", returnPath = "/", onSuccess }:
               type="button"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-zinc-500 hover:bg-white/5 hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-app-muted-text hover:bg-app-hover hover:text-app-text"
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </span>
         </label>
 
-        {error && <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/[0.07] px-3 py-2.5 text-sm text-rose-200">{error}</p>}
+        {error && <p role="alert" className="rounded-lg border border-app-danger-line bg-app-danger-bg px-3 py-2.5 text-sm text-app-danger-text">{error}</p>}
 
         <button type="submit" disabled={submitting} className="primary-button w-full justify-center py-3.5 disabled:opacity-60">
           {submitting ? <LoaderCircle size={18} className="animate-spin" /> : null}
@@ -130,13 +130,13 @@ export function AuthForm({ initialMode = "login", returnPath = "/", onSuccess }:
         </button>
       </form>
 
-      <div className="mt-6 rounded-xl border border-white/[0.06] bg-white/[0.025] p-3.5">
-        <p className="mb-2.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500"><ShieldCheck size={13} /> Demo access</p>
+      <div className="mt-6 rounded-xl border border-app-line bg-app-hover p-3.5">
+        <p className="mb-2.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-app-muted-text"><ShieldCheck size={13} /> Demo access</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => fillDemo("player")} className="secondary-button px-3 py-2 text-xs">Player demo</button>
           <button type="button" onClick={() => fillDemo("admin")} className="secondary-button px-3 py-2 text-xs">Admin demo</button>
         </div>
-        <p className="mt-2.5 text-[11px] leading-5 text-zinc-600">Credentials are filled in for you. Select a demo, then sign in.</p>
+        <p className="mt-2.5 text-[11px] leading-5 text-app-muted-text">Credentials are filled in for you. Select a demo, then sign in.</p>
       </div>
     </div>
   );

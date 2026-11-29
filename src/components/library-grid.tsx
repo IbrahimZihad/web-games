@@ -28,10 +28,10 @@ export function LibraryGrid({ type }: { type: "favorites" | "history" }) {
 
   if (loading) return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{[1, 2, 3, 4, 5].map((item) => <div key={item} className="skeleton aspect-video rounded-xl" />)}</div>;
   if (!games.length) return (
-    <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.015] px-6 text-center">
-      <span className="grid size-16 place-items-center rounded-2xl bg-violet-500/10 text-violet-300">{type === "favorites" ? <Bookmark size={28} /> : <Clock3 size={28} />}</span>
-      <h2 className="mt-5 text-xl font-bold text-white">{type === "favorites" ? "Your favorites start here" : "No games played yet"}</h2>
-      <p className="mt-2 max-w-sm text-sm leading-6 text-zinc-500">{type === "favorites" ? "Bookmark games you love and they will appear here, even before you create an account." : "Play any game and it will be added to your recent history automatically."}</p>
+    <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-app-line-strong bg-app-hover px-6 text-center">
+      <span className="grid size-16 place-items-center rounded-2xl bg-app-accent-soft text-app-accent">{type === "favorites" ? <Bookmark size={28} /> : <Clock3 size={28} />}</span>
+      <h2 className="mt-5 text-xl font-bold text-app-text">{type === "favorites" ? "Your favorites start here" : "No games played yet"}</h2>
+      <p className="mt-2 max-w-sm text-sm leading-6 text-app-muted-text">{type === "favorites" ? "Bookmark games you love and they will appear here, even before you create an account." : "Play any game and it will be added to your recent history automatically."}</p>
       <Link href="/games" className="primary-button mt-6"><Gamepad2 size={17} />Find a game</Link>
     </div>
   );
