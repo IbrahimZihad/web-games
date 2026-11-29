@@ -48,9 +48,9 @@ export default async function HomePage() {
       {feed.categoryRows.slice(0, 4).map((row) => (
         <GameRow key={row.category.id} title={`More ${row.category.name.toLowerCase()}`} subtitle={row.category.description || undefined} games={row.games} href={`/category/${row.category.slug}`} />
       ))}
-      <section className="relative mt-16 overflow-hidden rounded-2xl border border-violet-400/15 bg-gradient-to-r from-violet-600/15 via-indigo-600/10 to-transparent px-6 py-10 sm:px-10">
-        <div className="absolute -right-16 -top-24 size-72 rounded-full bg-violet-500/15 blur-3xl" />
-        <div className="relative max-w-xl"><p className="eyebrow">Made for players</p><h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">No installs. No waiting. Just one more game.</h2><p className="mt-3 text-sm leading-6 text-zinc-400">Every game runs right in your browser. Your favorites and play history follow you when you sign in.</p></div>
+      <section className="relative mt-16 overflow-hidden rounded-2xl border border-app-line bg-gradient-to-r from-app-accent-soft via-app-accent-soft to-transparent px-6 py-10 sm:px-10">
+        <div className="absolute -right-16 -top-24 size-72 rounded-full bg-cyan-500/15 blur-3xl" />
+        <div className="relative max-w-xl"><p className="eyebrow">Made for players</p><h2 className="mt-2 text-2xl font-black tracking-tight text-app-text sm:text-3xl">No installs. No waiting. Just one more game.</h2><p className="mt-3 text-sm leading-6 text-app-secondary">Every game runs right in your browser. Your favorites and play history follow you when you sign in.</p></div>
       </section>
     </div>
   );
