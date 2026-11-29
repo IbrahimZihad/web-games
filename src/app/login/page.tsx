@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="text-xs text-zinc-600">Curated HTML5 games. Built for the browser.</p>
         </div>
       </section>
-      <section className="flex min-h-screen items-center justify-center bg-[#10111b] px-5 py-10 sm:px-10">
+      <section className="flex min-h-screen items-center justify-center bg-app-muted px-5 py-10 sm:px-10">
         <div className="w-full max-w-[440px]">
           <div className="mb-8 flex justify-center lg:hidden">
             <Image src="/brand/ibroo-play-logo.png" alt="Ibroo Play" width={192} height={128} priority className="rounded-2xl border border-cyan-300/15 object-cover shadow-lg shadow-cyan-950/40" />

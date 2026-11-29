@@ -63,7 +63,7 @@ export function CookiePreferencesProvider({ children }: { children: ReactNode })
       {ready && !consent && !settingsOpen && (
         <section aria-label="Cookie notice" className="fixed inset-x-4 bottom-4 z-[110] mx-auto max-w-3xl rounded-2xl border border-app-line-strong bg-app-surface/95 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6">
           <div className="flex items-start gap-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-app-line bg-violet-500/10 text-violet-300"><Cookie size={21} /></span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-app-line bg-app-accent-soft text-app-accent"><Cookie size={21} /></span>
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-bold text-app-text">Your play, your preferences</h2>
               <p className="mt-1.5 text-sm leading-6 text-app-secondary">We use an essential HTTP-only cookie for sign-in and security. With your permission, a preferences cookie remembers your sidebar layout. No advertising or third-party tracking cookies.</p>
@@ -79,26 +79,26 @@ export function CookiePreferencesProvider({ children }: { children: ReactNode })
 
       {settingsOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title" className="relative my-auto w-full max-w-lg rounded-2xl border border-app-line-strong bg-app-surface p-6 shadow-2xl shadow-violet-950/40 sm:p-8">
+          <div role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title" className="relative my-auto w-full max-w-lg rounded-2xl border border-app-line-strong bg-app-surface p-6 shadow-2xl shadow-cyan-950/40 sm:p-8">
             <button ref={closeRef} type="button" onClick={() => setSettingsOpen(false)} aria-label="Close cookie settings" className="absolute right-4 top-4 rounded-lg p-2 text-app-muted-text transition hover:bg-app-hover hover:text-app-text"><X size={18} /></button>
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-violet-500/10 text-violet-300"><Cookie size={20} /></span>
+              <span className="grid size-10 place-items-center rounded-xl bg-app-accent-soft text-app-accent"><Cookie size={20} /></span>
               <div><p className="eyebrow">Privacy controls</p><h2 id="cookie-settings-title" className="mt-1 text-xl font-bold text-app-text">Cookie preferences</h2></div>
             </div>
 
             <div className="mt-6 space-y-3">
               <div className="rounded-xl border border-app-line bg-app-hover p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 font-semibold text-app-text"><ShieldCheck size={17} className="text-emerald-300" />Strictly necessary</div>
-                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Always active</span>
+                  <div className="flex items-center gap-2 font-semibold text-app-text"><ShieldCheck size={17} className="text-app-success-text" />Strictly necessary</div>
+                  <span className="rounded-full bg-app-success-bg px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-app-success-text">Always active</span>
                 </div>
                 <p className="mt-2 text-sm leading-6 text-app-muted-text"><code className="text-app-secondary">portal_session</code> keeps you signed in and protects your account. It is HTTP-only, SameSite=Lax, and expires after 7 days.</p>
               </div>
 
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-app-line bg-app-hover p-4">
-                <input type="checkbox" checked={preferencesDraft} onChange={(event) => setPreferencesDraft(event.target.checked)} className="mt-1 size-4 shrink-0 accent-violet-500" />
+                <input type="checkbox" checked={preferencesDraft} onChange={(event) => setPreferencesDraft(event.target.checked)} className="mt-1 size-4 shrink-0 accent-cyan-500" />
                 <span>
-                  <span className="flex items-center gap-2 font-semibold text-app-text"><SlidersHorizontal size={17} className="text-violet-300" />Preferences</span>
+                  <span className="flex items-center gap-2 font-semibold text-app-text"><SlidersHorizontal size={17} className="text-app-accent" />Preferences</span>
                   <span className="mt-2 block text-sm leading-6 text-app-muted-text"><code className="text-app-secondary">nexus_preferences</code> remembers your sidebar layout for up to 180 days. It is only stored when you allow it.</span>
                 </span>
               </label>
