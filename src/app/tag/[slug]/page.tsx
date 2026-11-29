@@ -30,7 +30,7 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
   if (!tag) notFound();
   const games = await getGames({ tagSlug: slug, limit: 60 });
   if (!games.length) notFound();
-  const description = `Discover every Nexus game tagged ${tag.name}, ready to play free in your browser.`;
+  const description = `Discover every Ibroo Play game tagged ${tag.name}, ready to play free in your browser.`;
 
   return (
     <>

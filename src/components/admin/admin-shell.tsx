@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -35,10 +36,12 @@ function isNavigationActive(href: string, pathname: string): boolean {
 
 function Brand() {
   return (
-    <Link href="/admin" className={styles.brand} aria-label="Nexus admin overview">
-      <span className={styles.brandMark}><Gamepad2 size={22} strokeWidth={2.3} /></span>
+    <Link href="/admin" className={styles.brand} aria-label="Ibroo Play admin overview">
+      <span className={styles.brandMark}>
+        <Image src="/brand/ibroo-play-logo.png" alt="" width={56} height={39} className="h-full w-full object-cover" />
+      </span>
       <span className={styles.brandCopy}>
-        <span className={styles.brandName}>NEXUS<span>.</span></span>
+        <span className={styles.brandName}>IBROO <span>PLAY</span></span>
         <span className={styles.brandSubtitle}>Admin console</span>
       </span>
     </Link>

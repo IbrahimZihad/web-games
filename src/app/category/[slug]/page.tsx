@@ -30,7 +30,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   if (!category || category.gameCount === 0) notFound();
   const games = await getGames({ categorySlug: slug, limit: 60 });
   if (!games.length) notFound();
-  const description = category.description || `Explore the best ${category.name.toLowerCase()} games on Nexus.`;
+  const description = category.description || `Explore the best ${category.name.toLowerCase()} games on Ibroo Play.`;
 
   return (
     <>

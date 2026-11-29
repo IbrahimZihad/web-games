@@ -1,5 +1,5 @@
 {
-  "name": "Nexus Play cache rules",
+  "name": "Ibroo Play cache rules",
   "description": "Cache public catalog and game assets while bypassing authenticated, API, admin, and realtime traffic.",
   "rules": [
     {

@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import type { SessionUser } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: { default: "Admin Console", template: "%s · Nexus Admin" },
+  title: { default: "Admin Console", template: "%s · Ibroo Play Admin" },
   robots: { index: false, follow: false },
 };
 

@@ -14,7 +14,7 @@ export default function NotFound() {
       <p className="eyebrow mt-7">404 · Game over</p>
       <h1 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">This page wandered off the map.</h1>
       <p className="mt-3 max-w-md text-sm leading-6 text-zinc-500">The game or page you are looking for is not available. There are plenty more waiting in the arcade.</p>
-      <Link href="/" className="primary-button mt-7"><Home size={16} />Back to Nexus</Link>
+      <Link href="/" className="primary-button mt-7"><Home size={16} />Back to Ibroo Play</Link>
     </div>
   );
 }

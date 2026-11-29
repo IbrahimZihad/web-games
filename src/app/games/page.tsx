@@ -32,7 +32,7 @@ export default async function GamesPage() {
           "/games",
         )}
       />
-      <BrowseView title="All games" eyebrow="The arcade" description="Every game in the Nexus library, ready to run instantly in your browser." games={games} categories={categories} />
+      <BrowseView title="All games" eyebrow="The arcade" description="Every game in the Ibroo Play library, ready to run instantly in your browser." games={games} categories={categories} />
     </>
   );
 }

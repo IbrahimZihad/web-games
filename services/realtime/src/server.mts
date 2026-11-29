@@ -284,14 +284,14 @@ io.on("connection", (socket: Socket) => {
 });
 
 httpServer.listen(port, host, () => {
-  console.log(`Nexus realtime service listening on ${host}:${port}.`);
+  console.log(`Ibroo Play realtime service listening on ${host}:${port}.`);
 });
 
 let shuttingDown = false;
 async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
-  console.log(`${signal} received; stopping Nexus realtime service.`);
+  console.log(`${signal} received; stopping Ibroo Play realtime service.`);
   eventQueue.clear();
   await new Promise<void>((resolveClose) => io.close(() => resolveClose()));
   await presence.close();

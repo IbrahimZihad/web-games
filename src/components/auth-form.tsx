@@ -125,7 +125,7 @@ export function AuthForm({ initialMode = "login", returnPath = "/", onSuccess }:
 
         <button type="submit" disabled={submitting} className="primary-button w-full justify-center py-3.5 disabled:opacity-60">
           {submitting ? <LoaderCircle size={18} className="animate-spin" /> : null}
-          {mode === "login" ? "Sign in to Nexus" : "Create my account"}
+          {mode === "login" ? "Sign in to Ibroo Play" : "Create my account"}
           {!submitting && <ArrowRight size={17} />}
         </button>
       </form>

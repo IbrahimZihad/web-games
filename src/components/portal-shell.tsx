@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bookmark, CheckCircle2, ChevronLeft, ChevronRight, CircleAlert, Gamepad2, Home, Menu, Search, Sparkles, Users, X } from "lucide-react";
@@ -18,7 +19,7 @@ const navigation = [
   { label: "New releases", href: "/new", icon: Sparkles },
   { label: "Trending", href: "/trending", icon: CircleAlert },
   { label: "Recently updated", href: "/updated", icon: CheckCircle2 },
-  { label: "Nexus Originals", href: "/originals", icon: Bookmark },
+  { label: "Ibroo Originals", href: "/originals", icon: Bookmark },
 ];
 
 const iconMap: Record<string, typeof Home> = {
@@ -36,12 +37,11 @@ const iconMap: Record<string, typeof Home> = {
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="group flex items-center gap-3" aria-label="Nexus home">
-      <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-violet-500 via-indigo-600 to-violet-700 shadow-lg shadow-violet-950/50">
-        <span className="absolute inset-[1px] rounded-[11px] border border-white/20" />
-        <Gamepad2 size={21} className="relative text-white" strokeWidth={2.3} />
+    <Link href="/" className="group flex items-center gap-3" aria-label="Ibroo Play home">
+      <span className="relative grid h-11 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-cyan-300/15 bg-[#070914] shadow-lg shadow-cyan-950/40">
+        <Image src="/brand/ibroo-play-logo.png" alt="" width={64} height={44} priority className="h-full w-full object-cover" />
       </span>
-      <span className={`text-lg font-black tracking-[0.14em] text-white ${compact ? "lg:hidden" : ""}`}>NEXUS<span className="text-violet-400">.</span></span>
+      <span className={`text-base font-black tracking-[0.08em] text-white ${compact ? "lg:hidden" : ""}`}>IBROO <span className="text-cyan-300">PLAY</span></span>
     </Link>
   );
 }
@@ -246,7 +246,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
         <div className="border-t border-white/[0.06] p-3">
-          <div className={`mb-3 overflow-hidden rounded-xl border border-violet-400/10 bg-gradient-to-br from-violet-500/10 to-indigo-500/[0.03] p-3.5 ${collapsed ? "lg:hidden" : ""}`}><p className="text-xs font-bold text-violet-200">Your arcade, everywhere.</p><p className="mt-1.5 text-[11px] leading-5 text-zinc-500">Create a free account to keep your favorites and play history in sync.</p><button onClick={() => openAuth("register")} className="mt-3 text-xs font-bold text-violet-300 hover:text-white">Join Nexus →</button></div>
+          <div className={`mb-3 overflow-hidden rounded-xl border border-violet-400/10 bg-gradient-to-br from-violet-500/10 to-indigo-500/[0.03] p-3.5 ${collapsed ? "lg:hidden" : ""}`}><p className="text-xs font-bold text-violet-200">Your arcade, everywhere.</p><p className="mt-1.5 text-[11px] leading-5 text-zinc-500">Create a free account to keep your favorites and play history in sync.</p><button onClick={() => openAuth("register")} className="mt-3 text-xs font-bold text-violet-300 hover:text-white">Join Ibroo Play →</button></div>
           <button onClick={toggleCollapsed} className={`hidden w-full items-center rounded-lg py-2 text-xs text-zinc-600 hover:bg-white/5 hover:text-zinc-300 lg:flex ${collapsed ? "justify-center" : "justify-center gap-2"}`} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}><ChevronRight size={15} className={collapsed ? "" : "rotate-180"} />{!collapsed && "Collapse"}</button>
         </div>
       </aside>
@@ -327,7 +327,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1700px] px-4 pb-20 pt-6 sm:px-6 lg:px-8 lg:pt-8">{children}</main>
-        <footer className="mx-auto flex w-full max-w-[1700px] flex-col gap-3 border-t border-white/[0.05] px-6 py-8 text-xs text-zinc-700 sm:flex-row sm:items-center sm:justify-between lg:px-8"><p>© 2026 Nexus Play. Built for the joy of play.</p><div className="flex flex-wrap gap-5"><Link href="/games" className="hover:text-zinc-400">All games</Link><Link href="/new" className="hover:text-zinc-400">New releases</Link><span>No downloads. Just play.</span><button type="button" onClick={openSettings} className="hover:text-zinc-400">Cookie settings</button></div></footer>
+        <footer className="mx-auto flex w-full max-w-[1700px] flex-col gap-3 border-t border-white/[0.05] px-6 py-8 text-xs text-zinc-700 sm:flex-row sm:items-center sm:justify-between lg:px-8"><p>© 2026 Ibroo Play. Built for the joy of play.</p><div className="flex flex-wrap gap-5"><Link href="/games" className="hover:text-zinc-400">All games</Link><Link href="/new" className="hover:text-zinc-400">New releases</Link><span>No downloads. Just play.</span><button type="button" onClick={openSettings} className="hover:text-zinc-400">Cookie settings</button></div></footer>
       </div>
       <FavoritesDrawer />
       <AuthDialog />

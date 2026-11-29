@@ -1,6 +1,6 @@
-# Nexus Play
+# Ibroo Play
 
-![Nexus Play — instant browser gaming](public/og.png)
+![Ibroo Play — instant browser gaming](public/og.png)
 
 A CrazyGames-style HTML5 game portal built with Next.js App Router, React, TypeScript, Tailwind CSS, GraphQL Yoga, Prisma, and native MySQL 8. Express and Socket.IO provide realtime presence, rooms, and skill-based matchmaking; Redis and BullMQ provide shared rate limits and background jobs; and Vite builds the PixiJS and Three.js game cartridges. No Docker is required or used.
 
