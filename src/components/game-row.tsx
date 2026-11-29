@@ -9,8 +9,8 @@ import type { GameDTO } from "@/lib/types";
 export function SectionHeading({ title, subtitle, href, label = "View all" }: { title: string; subtitle?: string; href?: string; label?: string }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
-      <div><h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">{title}</h2>{subtitle && <p className="mt-1 text-sm text-zinc-500">{subtitle}</p>}</div>
-      {href && <Link href={href} className="hidden shrink-0 items-center gap-1.5 text-xs font-bold text-zinc-500 transition hover:text-violet-300 sm:flex">{label}<ArrowRight size={14} /></Link>}
+      <div><h2 className="text-xl font-bold tracking-tight text-app-text sm:text-2xl">{title}</h2>{subtitle && <p className="mt-1 text-sm text-app-muted-text">{subtitle}</p>}</div>
+      {href && <Link href={href} className="hidden shrink-0 items-center gap-1.5 text-xs font-bold text-app-muted-text transition hover:text-violet-300 sm:flex">{label}<ArrowRight size={14} /></Link>}
     </div>
   );
 }
@@ -31,8 +31,8 @@ export function GameRow({ title, subtitle, games, href, label }: { title: string
           {games.map((game, index) => <GameCard key={game.id} game={game} priority={index < 2} />)}
           {href && <Link href={href} className="flex w-36 shrink-0 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 text-center text-xs font-semibold text-zinc-600 transition hover:border-violet-400/30 hover:bg-violet-500/5 hover:text-violet-300"><span className="grid size-10 place-items-center rounded-full bg-white/5"><ArrowRight size={17} /></span>Explore all</Link>}
         </div>
-        <button onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`} className="absolute -left-3 top-[38%] hidden size-9 place-items-center rounded-full border border-white/10 bg-[#141622]/95 text-zinc-300 opacity-0 shadow-xl transition hover:text-white group-hover/row:opacity-100 md:grid"><ChevronLeft size={18} /></button>
-        <button onClick={() => scroll(1)} aria-label={`Scroll ${title} right`} className="absolute -right-3 top-[38%] hidden size-9 place-items-center rounded-full border border-white/10 bg-[#141622]/95 text-zinc-300 opacity-0 shadow-xl transition hover:text-white group-hover/row:opacity-100 md:grid"><ChevronRight size={18} /></button>
+        <button onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`} className="absolute -left-3 top-[38%] hidden size-9 place-items-center rounded-full border border-white/10 bg-[#141622]/95 text-zinc-300 opacity-0 shadow-xl transition hover:text-app-text group-hover/row:opacity-100 md:grid"><ChevronLeft size={18} /></button>
+        <button onClick={() => scroll(1)} aria-label={`Scroll ${title} right`} className="absolute -right-3 top-[38%] hidden size-9 place-items-center rounded-full border border-white/10 bg-[#141622]/95 text-zinc-300 opacity-0 shadow-xl transition hover:text-app-text group-hover/row:opacity-100 md:grid"><ChevronRight size={18} /></button>
       </div>
     </section>
   );

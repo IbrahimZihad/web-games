@@ -42,7 +42,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
       <span className="relative grid h-11 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-cyan-300/15 bg-[#070914] shadow-lg shadow-cyan-950/40">
         <Image src="/brand/ibroo-play-logo.png" alt="" width={64} height={44} priority className="h-full w-full object-cover" />
       </span>
-      <span className={`text-base font-black tracking-[0.08em] text-white ${compact ? "lg:hidden" : ""}`}>IBROO <span className="text-cyan-300">PLAY</span></span>
+      <span className={`text-base font-black tracking-[0.08em] text-app-text ${compact ? "lg:hidden" : ""}`}>IBROO <span className="text-cyan-300">PLAY</span></span>
     </Link>
   );
 }
@@ -105,7 +105,7 @@ function FavoritesDrawer() {
     <div className="fixed inset-0 z-[90] bg-black/65 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setFavoritesOpen(false); }}>
       <aside role="dialog" aria-modal="true" aria-label="Your favorites" className="ml-auto flex h-full w-full max-w-md flex-col border-l border-app-line-strong bg-app-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-app-line px-5 py-5">
-          <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-300">Your library</p><h2 className="mt-1 text-xl font-bold text-white">Favorite games</h2></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-app-accent">Your library</p><h2 className="mt-1 text-xl font-bold text-app-text">Favorite games</h2></div>
           <button onClick={() => setFavoritesOpen(false)} className="icon-button" aria-label="Close favorites"><X size={19} /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
@@ -118,23 +118,23 @@ function FavoritesDrawer() {
                     <img src={game.thumbnailUrl} alt="" className="h-full w-full object-cover transition group-hover:scale-105" />
                   </Link>
                   <div className="min-w-0 flex-1 py-1">
-                    <Link href={`/games/${game.slug}`} onClick={() => setFavoritesOpen(false)} className="line-clamp-1 font-semibold text-white hover:text-violet-300">{game.title}</Link>
-                    <p className="mt-1 text-xs text-zinc-500">{game.category.name} · {formatCompact(game.playCount)} plays</p>
-                    <button onClick={() => toggleFavorite(game.id)} className="mt-2 text-xs font-semibold text-zinc-400 hover:text-rose-300">Remove</button>
+                    <Link href={`/games/${game.slug}`} onClick={() => setFavoritesOpen(false)} className="line-clamp-1 font-semibold text-app-text hover:text-app-accent">{game.title}</Link>
+                    <p className="mt-1 text-xs text-app-muted-text">{game.category.name} · {formatCompact(game.playCount)} plays</p>
+                    <button onClick={() => toggleFavorite(game.id)} className="mt-2 text-xs font-semibold text-app-secondary hover:text-rose-500">Remove</button>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
             <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-              <span className="mb-5 grid size-16 place-items-center rounded-2xl border border-violet-400/15 bg-violet-500/10 text-violet-300"><Bookmark size={28} /></span>
-              <h3 className="text-lg font-bold text-white">No favorites yet</h3>
-              <p className="mt-2 max-w-xs text-sm leading-6 text-zinc-500">Tap the bookmark on any game to build your personal arcade.</p>
+              <span className="mb-5 grid size-16 place-items-center rounded-2xl border border-app-line bg-app-accent-soft text-app-accent"><Bookmark size={28} /></span>
+              <h3 className="text-lg font-bold text-app-text">No favorites yet</h3>
+              <p className="mt-2 max-w-xs text-sm leading-6 text-app-muted-text">Tap the bookmark on any game to build your personal arcade.</p>
               <Link href="/games" onClick={() => setFavoritesOpen(false)} className="primary-button mt-6">Explore games</Link>
             </div>
           )}
         </div>
-        <p className="border-t border-app-line px-5 py-4 text-xs leading-5 text-zinc-600">Guest favorites stay in this browser and sync when you sign in.</p>
+        <p className="border-t border-app-line px-5 py-4 text-xs leading-5 text-app-muted-text">Guest favorites stay in this browser and sync when you sign in.</p>
       </aside>
     </div>
   );
@@ -145,7 +145,7 @@ function Toasts() {
   return (
     <div aria-live="polite" className="pointer-events-none fixed bottom-5 right-5 z-[120] flex w-[calc(100%-2.5rem)] max-w-sm flex-col gap-2">
       {toasts.map((toast) => (
-        <div key={toast.id} className={`pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur-xl ${toast.tone === "error" ? "border-rose-400/20 bg-rose-950/90 text-rose-100" : toast.tone === "success" ? "border-emerald-400/20 bg-emerald-950/90 text-emerald-100" : "border-app-line-strong bg-zinc-900/95 text-zinc-100"}`}>
+        <div key={toast.id} className={`pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur-xl ${toast.tone === "error" ? "border-app-danger-line bg-app-danger-bg text-app-danger-text" : toast.tone === "success" ? "border-app-success-line bg-app-success-bg text-app-success-text" : "border-app-line-strong bg-app-raised text-app-text"}`}>
           <span className="flex-1">{toast.message}</span>
           <button onClick={() => dismissToast(toast.id)} aria-label="Dismiss notification" className="rounded p-1 opacity-60 hover:opacity-100"><X size={15} /></button>
         </div>
@@ -234,8 +234,8 @@ export function PortalShell({ children }: { children: ReactNode }) {
       <aside id="portal-sidebar" className={`fixed inset-y-0 left-0 z-[60] flex w-[248px] flex-col border-r border-app-line bg-app-muted transition-[width,transform] duration-300 ${collapsed ? "lg:w-[84px]" : "lg:w-[248px]"} ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
         <div className={`flex h-[76px] items-center border-b border-app-line ${collapsed ? "justify-between px-5 lg:justify-center lg:px-2" : "justify-between px-5"}`}>
           <Brand compact={collapsed} />
-          {!collapsed && <button className="hidden rounded-lg p-1.5 text-zinc-600 hover:bg-white/5 hover:text-white lg:block" onClick={toggleCollapsed} aria-label="Collapse sidebar"><ChevronLeft size={17} /></button>}
-          <button className="rounded-lg p-1.5 text-zinc-500 hover:bg-white/5 hover:text-white lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18} /></button>
+          {!collapsed && <button className="hidden rounded-lg p-1.5 text-app-muted-text hover:bg-app-hover hover:text-app-text lg:block" onClick={toggleCollapsed} aria-label="Collapse sidebar"><ChevronLeft size={17} /></button>}
+          <button className="rounded-lg p-1.5 text-app-muted-text hover:bg-app-hover hover:text-app-text lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18} /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-3 py-5">
           <nav aria-label="Main navigation" className="space-y-1">
@@ -243,31 +243,31 @@ export function PortalShell({ children }: { children: ReactNode }) {
               const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               const Icon = item.icon;
               return (
-                <Link key={item.href} href={item.href} title={collapsed ? item.label : undefined} className={`group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition ${collapsed ? "lg:justify-center lg:gap-0 lg:px-2" : ""} ${active ? "bg-violet-500/12 text-violet-200" : "text-zinc-500 hover:bg-app-hover hover:text-zinc-200"}`}>
-                  <Icon size={18} className={active ? "text-violet-300" : "text-zinc-600 group-hover:text-zinc-300"} />
+                <Link key={item.href} href={item.href} title={collapsed ? item.label : undefined} className={`group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition ${collapsed ? "lg:justify-center lg:gap-0 lg:px-2" : ""} ${active ? "bg-app-accent-soft text-app-accent" : "text-app-muted-text hover:bg-app-hover hover:text-app-text"}`}>
+                  <Icon size={18} className={active ? "text-app-accent" : "text-app-muted-text group-hover:text-app-secondary"} />
                   <span className={collapsed ? "lg:hidden" : ""}>{item.label}</span>
-                  {!collapsed && active && <span className="ml-auto size-1.5 rounded-full bg-violet-400" />}
+                  {!collapsed && active && <span className="ml-auto size-1.5 rounded-full bg-cyan-400" />}
                 </Link>
               );
             })}
           </nav>
-          <p className={`mb-3 mt-8 px-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-700 ${collapsed ? "lg:hidden" : ""}`}>Categories</p>
+          <p className={`mb-3 mt-8 px-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-app-muted-text ${collapsed ? "lg:hidden" : ""}`}>Categories</p>
           <nav aria-label="Game categories" className="space-y-1">
             {categories.map((category) => {
               const active = pathname === `/category/${category.slug}`;
               const Icon = iconMap[category.iconName] || Gamepad2;
               return (
-                <Link key={category.id} href={`/category/${category.slug}`} title={collapsed ? category.name : undefined} className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition ${collapsed ? "lg:justify-center lg:gap-0 lg:px-2" : ""} ${active ? "bg-violet-500/12 text-violet-200" : "text-zinc-500 hover:bg-app-hover hover:text-zinc-300"}`}>
-                  <Icon size={17} className="text-zinc-600 group-hover:text-violet-300" />
-                  <span className={`flex min-w-0 flex-1 items-center ${collapsed ? "lg:hidden" : ""}`}><span className="truncate">{category.name}</span><span className="ml-auto text-[10px] tabular-nums text-zinc-700">{category.gameCount}</span></span>
+                <Link key={category.id} href={`/category/${category.slug}`} title={collapsed ? category.name : undefined} className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition ${collapsed ? "lg:justify-center lg:gap-0 lg:px-2" : ""} ${active ? "bg-app-accent-soft text-app-accent" : "text-app-muted-text hover:bg-app-hover hover:text-app-secondary"}`}>
+                  <Icon size={17} className="text-app-muted-text group-hover:text-app-accent" />
+                  <span className={`flex min-w-0 flex-1 items-center ${collapsed ? "lg:hidden" : ""}`}><span className="truncate">{category.name}</span><span className="ml-auto text-[10px] tabular-nums text-app-muted-text">{category.gameCount}</span></span>
                 </Link>
               );
             })}
           </nav>
         </div>
         <div className="border-t border-app-line p-3">
-          <div className={`mb-3 overflow-hidden rounded-xl border border-violet-400/10 bg-gradient-to-br from-violet-500/10 to-indigo-500/[0.03] p-3.5 ${collapsed ? "lg:hidden" : ""}`}><p className="text-xs font-bold text-violet-200">Your arcade, everywhere.</p><p className="mt-1.5 text-[11px] leading-5 text-zinc-500">Create a free account to keep your favorites and play history in sync.</p><button onClick={() => openAuth("register")} className="mt-3 text-xs font-bold text-violet-300 hover:text-white">Join Ibroo Play →</button></div>
-          <button onClick={toggleCollapsed} className={`hidden w-full items-center rounded-lg py-2 text-xs text-zinc-600 hover:bg-white/5 hover:text-zinc-300 lg:flex ${collapsed ? "justify-center" : "justify-center gap-2"}`} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}><ChevronRight size={15} className={collapsed ? "" : "rotate-180"} />{!collapsed && "Collapse"}</button>
+          <div className={`mb-3 overflow-hidden rounded-xl border border-app-line bg-gradient-to-br from-app-accent-soft to-transparent p-3.5 ${collapsed ? "lg:hidden" : ""}`}><p className="text-xs font-bold text-app-accent">Your arcade, everywhere.</p><p className="mt-1.5 text-[11px] leading-5 text-app-muted-text">Create a free account to keep your favorites and play history in sync.</p><button onClick={() => openAuth("register")} className="mt-3 text-xs font-bold text-app-accent hover:text-app-text">Join Ibroo Play →</button></div>
+          <button onClick={toggleCollapsed} className={`hidden w-full items-center rounded-lg py-2 text-xs text-app-muted-text hover:bg-app-hover hover:text-app-secondary lg:flex ${collapsed ? "justify-center" : "justify-center gap-2"}`} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}><ChevronRight size={15} className={collapsed ? "" : "rotate-180"} />{!collapsed && "Collapse"}</button>
         </div>
       </aside>
 
@@ -282,7 +282,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div className="relative w-full min-w-0 max-w-[520px] justify-self-center">
-            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-600" />
+            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted-text" />
             <input
               ref={searchRef}
               value={query}
@@ -297,26 +297,26 @@ export function PortalShell({ children }: { children: ReactNode }) {
               onBlur={() => window.setTimeout(() => setSearchOpen(false), 150)}
               placeholder="Search games, categories, tags..."
               aria-label="Search games"
-              className="h-11 w-full rounded-xl border border-app-line bg-app-hover pl-10 pr-14 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-400/40 focus:bg-app-hover focus:ring-2 focus:ring-violet-500/10"
+              className="h-11 w-full rounded-xl border border-app-line bg-app-hover pl-10 pr-14 text-sm text-app-text outline-none transition placeholder:text-app-faint-text focus:border-cyan-400/40 focus:bg-app-surface focus:ring-2 focus:ring-cyan-500/10"
             />
-            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-app-line-strong bg-black/20 px-1.5 py-0.5 text-[10px] text-zinc-600 sm:block">⌘ K</kbd>
+            <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-app-line-strong bg-app-hover px-1.5 py-0.5 text-[10px] text-app-muted-text sm:block">⌘ K</kbd>
             {searchOpen && query.trim().length >= 2 && (
               <div className="absolute left-0 right-0 top-[calc(100%+8px)] overflow-hidden rounded-xl border border-app-line-strong bg-app-raised p-2 shadow-2xl">
-                <p className="px-2 py-2 text-[10px] font-bold uppercase tracking-widest text-zinc-600">{searching ? "Searching..." : `${results.length} result${results.length === 1 ? "" : "s"}`}</p>
+                <p className="px-2 py-2 text-[10px] font-bold uppercase tracking-widest text-app-muted-text">{searching ? "Searching..." : `${results.length} result${results.length === 1 ? "" : "s"}`}</p>
                 {results.map((game) => (
                   <Link key={game.id} href={`/games/${game.slug}`} onMouseDown={(event) => event.preventDefault()} className="flex items-center gap-3 rounded-lg p-2 hover:bg-app-hover">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={game.thumbnailUrl} alt="" className="h-11 w-20 rounded-md object-cover" />
-                    <span className="min-w-0"><span className="block truncate text-sm font-semibold text-white">{game.title}</span><span className="text-xs text-zinc-500">{game.category.name} · {formatCompact(game.playCount)} plays</span></span>
+                    <span className="min-w-0"><span className="block truncate text-sm font-semibold text-app-text">{game.title}</span><span className="text-xs text-app-muted-text">{game.category.name} · {formatCompact(game.playCount)} plays</span></span>
                   </Link>
                 ))}
-                {!searching && !results.length && <p className="px-3 py-6 text-center text-sm text-zinc-500">No games found. Try another title or tag.</p>}
+                {!searching && !results.length && <p className="px-3 py-6 text-center text-sm text-app-muted-text">No games found. Try another title or tag.</p>}
               </div>
             )}
           </div>
           <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
             {realtimeConnected && onlineCount !== null && (
-              <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-emerald-400/10 bg-emerald-400/[0.04] px-3 py-2 text-xs font-semibold text-emerald-300 md:flex" title="Players currently online">
+              <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-app-success-line bg-app-success-bg px-3 py-2 text-xs font-semibold text-app-success-text md:flex" title="Players currently online">
                 <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-50" /><span className="relative inline-flex size-2 rounded-full bg-emerald-400" /></span>
                 <Users size={14} />{formatCompact(onlineCount)} live
               </div>
@@ -324,11 +324,11 @@ export function PortalShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
             <button onClick={() => setFavoritesOpen(true)} className="icon-button relative shrink-0" aria-label={`Open favorites, ${favoriteIds.length} saved`}>
               <Bookmark size={19} />
-              {favoriteIds.length > 0 && <span className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-violet-500 px-1 text-[9px] font-bold text-white">{favoriteIds.length}</span>}
+              {favoriteIds.length > 0 && <span className="absolute -right-1 -top-1 grid min-h-4 min-w-4 place-items-center rounded-full bg-cyan-500 px-1 text-[9px] font-bold text-white">{favoriteIds.length}</span>}
             </button>
             <div className="relative shrink-0" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false); }}>
             {authLoading ? <div className="skeleton h-10 w-24 rounded-xl" /> : user ? (
-              <button onClick={() => setProfileOpen((value) => !value)} className="flex h-10 items-center gap-2 rounded-xl border border-app-line bg-app-hover px-2.5 text-sm font-semibold text-zinc-200 hover:bg-white/[0.06]">
+              <button onClick={() => setProfileOpen((value) => !value)} className="flex h-10 items-center gap-2 rounded-xl border border-app-line bg-app-hover px-2.5 text-sm font-semibold text-app-text hover:bg-app-hover">
                 <span className="grid size-6 place-items-center rounded-lg bg-gradient-to-br from-violet-400 to-indigo-600 text-[11px] font-black text-white">{user.username.slice(0, 1).toUpperCase()}</span>
                 <span className="hidden max-w-24 truncate sm:block">{user.username}</span>
               </button>
@@ -337,18 +337,18 @@ export function PortalShell({ children }: { children: ReactNode }) {
             )}
             {profileOpen && user && (
               <div className="absolute right-0 top-[calc(100%+8px)] w-60 rounded-xl border border-app-line-strong bg-app-raised p-2 shadow-2xl">
-                <div className="border-b border-app-line px-3 py-3"><p className="font-semibold text-white">{user.username}</p><p className="mt-0.5 truncate text-xs text-zinc-500">{user.email}</p><span className="mt-2 inline-block rounded bg-violet-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-300">{user.role}</span></div>
-                <Link href="/favorites" className="mt-1 block rounded-lg px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/5">My favorites</Link>
-                <Link href="/recently-played" className="block rounded-lg px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/5">Play history</Link>
-                {user.role === "ADMIN" && <Link href="/admin" className="block rounded-lg px-3 py-2.5 text-sm text-violet-300 hover:bg-white/5">Admin dashboard</Link>}
-                <button onClick={() => { setProfileOpen(false); void logout(); }} className="mt-1 w-full rounded-lg border-t border-app-line px-3 py-2.5 text-left text-sm text-zinc-400 hover:bg-white/5 hover:text-white">Sign out</button>
+                <div className="border-b border-app-line px-3 py-3"><p className="font-semibold text-app-text">{user.username}</p><p className="mt-0.5 truncate text-xs text-app-muted-text">{user.email}</p><span className="mt-2 inline-block rounded bg-app-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-app-accent">{user.role}</span></div>
+                <Link href="/favorites" className="mt-1 block rounded-lg px-3 py-2.5 text-sm text-app-secondary hover:bg-app-hover">My favorites</Link>
+                <Link href="/recently-played" className="block rounded-lg px-3 py-2.5 text-sm text-app-secondary hover:bg-app-hover">Play history</Link>
+                {user.role === "ADMIN" && <Link href="/admin" className="block rounded-lg px-3 py-2.5 text-sm text-app-accent hover:bg-app-hover">Admin dashboard</Link>}
+                <button onClick={() => { setProfileOpen(false); void logout(); }} className="mt-1 w-full rounded-lg border-t border-app-line px-3 py-2.5 text-left text-sm text-app-secondary hover:bg-app-hover hover:text-app-text">Sign out</button>
               </div>
             )}
             </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1700px] px-4 pb-20 pt-6 sm:px-6 lg:px-8 lg:pt-8">{children}</main>
-        <footer className="mx-auto flex w-full max-w-[1700px] flex-col gap-3 border-t border-app-line px-6 py-8 text-xs text-zinc-700 sm:flex-row sm:items-center sm:justify-between lg:px-8"><p>© 2026 Ibroo Play. Built for the joy of play.</p><div className="flex flex-wrap gap-5"><Link href="/games" className="hover:text-zinc-400">All games</Link><Link href="/new" className="hover:text-zinc-400">New releases</Link><span>No downloads. Just play.</span><button type="button" onClick={openSettings} className="hover:text-zinc-400">Cookie settings</button></div></footer>
+        <footer className="mx-auto flex w-full max-w-[1700px] flex-col gap-3 border-t border-app-line px-6 py-8 text-xs text-app-muted-text sm:flex-row sm:items-center sm:justify-between lg:px-8"><p>© 2026 Ibroo Play. Built for the joy of play.</p><div className="flex flex-wrap gap-5"><Link href="/games" className="hover:text-app-secondary">All games</Link><Link href="/new" className="hover:text-app-secondary">New releases</Link><span>No downloads. Just play.</span><button type="button" onClick={openSettings} className="hover:text-app-secondary">Cookie settings</button></div></footer>
       </div>
       <FavoritesDrawer />
       <AuthDialog />
