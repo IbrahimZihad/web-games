@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!game) {
     return buildMetadata({
       title: "Game not found",
-      description: "The requested browser game is not available on Nexus Play.",
+      description: "The requested browser game is not available on Ibroo Play.",
       path: `/games/${slug}`,
       noindex: true,
     });

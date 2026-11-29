@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = buildMetadata({
   title: "All Free Browser Games — Play Online",
   description:
-    "Browse every free HTML5 game in the Nexus Play library. Find action, racing, puzzle, sports, and arcade games ready to play online with no downloads.",
+    "Browse every free HTML5 game in the Ibroo Play library. Find action, racing, puzzle, sports, and arcade games ready to play online with no downloads.",
   path: "/games",
   keywords: [
     "all browser games",
@@ -28,7 +28,7 @@ export default async function GamesPage() {
         data={collectionJsonLd(
           games,
           "All free browser games",
-          "Every published game in the Nexus Play library, ready to play instantly in a browser.",
+          "Every published game in the Ibroo Play library, ready to play instantly in a browser.",
           "/games",
         )}
       />

@@ -8,10 +8,10 @@ import { buildMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
-  title: "Sign in to Nexus Play",
+  title: "Sign in to Ibroo Play",
   description: "Sign in to sync your favorite browser games, play history, ratings, and comments across devices.",
   path: "/login",
-  keywords: ["Nexus Play sign in", "player account", "sync game favorites"],
+  keywords: ["Ibroo Play sign in", "player account", "sync game favorites"],
   noindex: true,
 });
 

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import type { CategoryDTO, GameDTO, TagDTO } from "@/lib/types";
 
-export const SITE_NAME = "Nexus Play";
+export const SITE_NAME = "Ibroo Play";
 export const SITE_DESCRIPTION =
-  "Discover and play curated HTML5 games instantly. Save favorites, compete with friends, and find your next obsession on Nexus Play.";
+  "Discover and play curated HTML5 games instantly. Save favorites, compete with friends, and find your next obsession on Ibroo Play.";
 export const SITE_KEYWORDS = [
-  "Nexus Play",
+  "Ibroo Play",
   "free HTML5 games",
   "browser games",
   "play games online",
@@ -21,7 +21,7 @@ export const SOCIAL_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Nexus Play — instant browser gaming with five original games",
+  alt: "Ibroo Play — instant browser gaming with five original games",
 };
 
 const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
@@ -178,7 +178,7 @@ export function categoryMetadata(category: CategoryDTO, noindex = false): Metada
 export function tagMetadata(tag: TagDTO, noindex = false): Metadata {
   const title = `${tag.name} Games — Free Browser Games`;
   const description = clampDescription(
-    `Play free ${tag.name} games online. Discover Nexus Play browser games tagged ${tag.name}, with no downloads or installs.`,
+    `Play free ${tag.name} games online. Discover Ibroo Play browser games tagged ${tag.name}, with no downloads or installs.`,
   );
   const keywords = uniqueKeywords([
     `${tag.name} games`,

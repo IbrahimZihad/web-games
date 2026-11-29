@@ -4,7 +4,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Your Recently Played Games",
-  description: "Return to the HTML5 browser games you played most recently on Nexus Play.",
+  description: "Return to the HTML5 browser games you played most recently on Ibroo Play.",
   path: "/recently-played",
   keywords: ["recently played games", "browser game history", "continue playing HTML5 games"],
   noindex: true,

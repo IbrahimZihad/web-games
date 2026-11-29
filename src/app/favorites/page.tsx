@@ -4,7 +4,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Your Favorite Browser Games",
-  description: "View your personal shortlist of favorite HTML5 browser games on Nexus Play.",
+  description: "View your personal shortlist of favorite HTML5 browser games on Ibroo Play.",
   path: "/favorites",
   keywords: ["favorite browser games", "saved HTML5 games", "personal game library"],
   noindex: true,

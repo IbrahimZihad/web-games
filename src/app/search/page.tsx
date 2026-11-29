@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
   title: "Search HTML5 Browser Games",
-  description: "Search Nexus Play by game title, category, or tag to find your next free browser game.",
+  description: "Search Ibroo Play by game title, category, or tag to find your next free browser game.",
   path: "/search",
   keywords: ["search browser games", "find HTML5 games", "online game search"],
   noindex: true,

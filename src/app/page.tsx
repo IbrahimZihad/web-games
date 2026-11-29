@@ -8,12 +8,12 @@ import { buildMetadata, collectionJsonLd } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
-  title: "Nexus Play — Free HTML5 Browser Games",
+  title: "Ibroo Play — Free HTML5 Browser Games",
   description:
     "Play free HTML5 browser games instantly. Discover trending arcade games, save favorites, and enjoy original games with no downloads or installs.",
   path: "/",
   keywords: [
-    "Nexus Play",
+    "Ibroo Play",
     "free HTML5 browser games",
     "play free games online",
     "browser games no download",
@@ -35,7 +35,7 @@ export default async function HomePage() {
         data={collectionJsonLd(
           featuredGames,
           "Free HTML5 browser games",
-          "Trending, new, and original browser games available to play instantly on Nexus Play.",
+          "Trending, new, and original browser games available to play instantly on Ibroo Play.",
           "/",
         )}
       />
