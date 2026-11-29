@@ -130,29 +130,29 @@
 .brandMark {
   position: relative;
   display: grid;
-  width: 39px;
+  width: 56px;
   height: 39px;
   flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(103, 232, 249, 0.22);
   border-radius: 12px;
-  background: linear-gradient(145deg, #8574f2, #5b46d6);
-  color: #fff;
-  box-shadow: 0 8px 25px rgba(73, 52, 181, 0.28);
+  background: #070914;
+  box-shadow: 0 8px 25px rgba(6, 182, 212, 0.18);
 }
 
 .brandMark::after {
   position: absolute;
   inset: 1px;
   border-radius: 10px;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.13), transparent 55%);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.1), transparent 55%);
   content: "";
 }
 
-.brandMark svg {
-  position: relative;
-  z-index: 1;
+.brandMark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .brandCopy {
@@ -161,14 +161,14 @@
 }
 
 .brandName {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 850;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.08em;
   line-height: 1.2;
 }
 
 .brandName span {
-  color: var(--admin-accent-light);
+  color: #fb923c;
 }
 
 .brandSubtitle {
@@ -507,15 +507,15 @@
 }
 
 .primaryButton {
-  border: 1px solid #7c6aec;
-  background: linear-gradient(180deg, #7967eb, #6552da);
+  border: 1px solid #22d3ee;
+  background: linear-gradient(180deg, #06b6d4, #0891b2);
   color: #fff;
-  box-shadow: 0 5px 18px rgba(74, 52, 185, 0.2), inset 0 1px rgba(255, 255, 255, 0.14);
+  box-shadow: 0 5px 18px rgba(6, 182, 212, 0.2), inset 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .primaryButton:hover:not(:disabled) {
-  background: linear-gradient(180deg, #8877f4, #705fe2);
-  box-shadow: 0 7px 22px rgba(74, 52, 185, 0.3);
+  background: linear-gradient(180deg, #22d3ee, #06b6d4);
+  box-shadow: 0 7px 22px rgba(6, 182, 212, 0.3);
   transform: translateY(-1px);
 }
 

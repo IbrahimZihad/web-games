@@ -21,7 +21,7 @@ export const SOCIAL_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "Ibroo Play — instant browser gaming with five original games",
+  alt: "Ibroo Play — instant browser gaming with curated original games",
 };
 
 const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
