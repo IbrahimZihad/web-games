@@ -29,10 +29,10 @@ export function GameRow({ title, subtitle, games, href, label }: { title: string
       <div className="group/row relative">
         <div ref={rowRef} className="no-scrollbar flex gap-4 overflow-x-auto pb-3 sm:gap-5">
           {games.map((game, index) => <GameCard key={game.id} game={game} priority={index < 2} />)}
-          {href && <Link href={href} className="flex w-36 shrink-0 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 text-center text-xs font-semibold text-zinc-600 transition hover:border-violet-400/30 hover:bg-violet-500/5 hover:text-violet-300"><span className="grid size-10 place-items-center rounded-full bg-white/5"><ArrowRight size={17} /></span>Explore all</Link>}
+          {href && <Link href={href} className="flex w-36 shrink-0 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 text-center text-xs font-semibold text-app-muted-text transition hover:border-violet-400/30 hover:bg-violet-500/5 hover:text-violet-300"><span className="grid size-10 place-items-center rounded-full bg-white/5"><ArrowRight size={17} /></span>Explore all</Link>}
         </div>
-        <button onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`} className="absolute -left-3 top-[38%] hidden size-9 place-items-center rounded-full border border-white/10 bg-[#141622]/95 text-zinc-300 opacity-0 shadow-xl transition hover:text-app-text group-hover/row:opacity-100 md:grid"><ChevronLeft size={18} /></button>
-        <button onClick={() => scroll(1)} aria-label={`Scroll ${title} right`} className="absolute -right-3 top-[38%] hidden size-9 place-items-center rounded-full border border-white/10 bg-[#141622]/95 text-zinc-300 opacity-0 shadow-xl transition hover:text-app-text group-hover/row:opacity-100 md:grid"><ChevronRight size={18} /></button>
+        <button onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`} className="absolute -left-3 top-[38%] hidden size-9 place-items-center rounded-full border border-white/10 bg-[#141622]/95 text-app-secondary opacity-0 shadow-xl transition hover:text-app-text group-hover/row:opacity-100 md:grid"><ChevronLeft size={18} /></button>
+        <button onClick={() => scroll(1)} aria-label={`Scroll ${title} right`} className="absolute -right-3 top-[38%] hidden size-9 place-items-center rounded-full border border-white/10 bg-[#141622]/95 text-app-secondary opacity-0 shadow-xl transition hover:text-app-text group-hover/row:opacity-100 md:grid"><ChevronRight size={18} /></button>
       </div>
     </section>
   );
