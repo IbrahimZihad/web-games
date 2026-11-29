@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import bcrypt from "bcryptjs";
-import { GraphQLError } from "graphql";
+import { GraphQLError, Kind, type GraphQLResolveInfo } from "graphql";
 import type { NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { clearSession, setSession } from "@/lib/auth";
@@ -10,6 +10,7 @@ import {
   clearCatalogLru,
   getAdminGames,
   getAdminStats,
+  getCatalogSummary,
   getCategories,
   getFollowers,
   getFollowing,
@@ -25,6 +26,7 @@ import {
   toComment,
 } from "@/lib/data";
 import { leaderboard } from "@/lib/leaderboard";
+import { recordPlayEvent } from "@/lib/play-recorder";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientKey } from "@/lib/rate-limit";
 import type { SessionUser } from "@/lib/types";
@@ -74,6 +76,15 @@ function parseInput<T>(schema: { safeParse: (value: unknown) => { success: true;
   return result.data;
 }
 
+const catalogSummaryFields = new Set(["id", "title", "slug", "playCount", "__typename"]);
+
+function isCatalogSummarySelection(info: GraphQLResolveInfo): boolean {
+  const selections = info.fieldNodes.flatMap((node) => node.selectionSet?.selections ?? []);
+  return selections.length > 0 && selections.every(
+    (selection) => selection.kind === Kind.FIELD && catalogSummaryFields.has(selection.name.value),
+  );
+}
+
 async function enforceRateLimit(
   request: NextRequest,
   scope: string,
@@ -102,18 +113,20 @@ export const resolvers = {
   Query: {
     me: (_parent: unknown, _args: unknown, context: GraphQLContext) => context.user,
     homeFeed: () => getHomeFeed(),
-    games: (_parent: unknown, args: Record<string, unknown>) =>
-      getGames({
+    games: (_parent: unknown, args: Record<string, unknown>, _context: GraphQLContext, info: GraphQLResolveInfo) => {
+      const filters = {
         categorySlug: args.categorySlug as string | undefined,
         tagSlug: args.tagSlug as string | undefined,
         search: args.search as string | undefined,
-        status: "PUBLISHED",
+        status: "PUBLISHED" as const,
         featured: args.featured as boolean | undefined,
         trending: args.trending as boolean | undefined,
         sort: args.sort as "popular" | "newest" | "updated" | "rating" | "title" | undefined,
         limit: args.limit as number | undefined,
         offset: args.offset as number | undefined,
-      }),
+      };
+      return isCatalogSummarySelection(info) ? getCatalogSummary(filters) : getGames(filters);
+    },
     gameBySlug: (_parent: unknown, args: { slug: string }) => getGameBySlug(args.slug),
     gamesByIds: (_parent: unknown, args: { ids: unknown[] }) =>
       getGamesByIds([...new Set(args.ids.slice(0, 200).map(parseId))]),
@@ -203,13 +216,17 @@ export const resolvers = {
       );
 
       const gameId = parseId(args.gameId);
-      const inserted = await prisma.$executeRaw`
-        INSERT INTO PlayHistory (gameId, userId, sessionFingerprint, countedAt)
-        SELECT id, ${context.user?.id ?? null}, ${fingerprint}, NULL
-        FROM Game
-        WHERE id = ${gameId} AND status = 'PUBLISHED'
-      `;
-      if (inserted === 0) fail("Game not found.", "NOT_FOUND");
+      const result = await recordPlayEvent({
+        gameId,
+        userId: context.user?.id ?? null,
+        sessionFingerprint: fingerprint,
+      });
+      if (result === "not-found") fail("Game not found.", "NOT_FOUND");
+      if (result === "busy") {
+        throw new GraphQLError("Play history is temporarily busy. Try again shortly.", {
+          extensions: { code: "SERVICE_UNAVAILABLE", http: { status: 503 } },
+        });
+      }
       return true;
     },
     toggleFavorite: async (_parent: unknown, args: { gameId: string }, context: GraphQLContext) => {

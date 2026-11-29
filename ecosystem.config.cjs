@@ -18,7 +18,7 @@ const webApps = webPorts.map((port, index) => ({
   ...common,
   name: index === 0 ? "nexus-web" : `nexus-web-${index + 1}`,
   script: "node_modules/next/dist/bin/next",
-  args: `start -p ${port} --keepAliveTimeout 65000`,
+  args: `start -H 127.0.0.1 -p ${port} --keepAliveTimeout 65000`,
   exec_mode: "fork",
   instances: 1,
   node_args: "--max-old-space-size=768",
