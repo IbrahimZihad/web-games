@@ -69,6 +69,8 @@
   --skeleton: #e2e8f0;
   --skeleton-highlight: rgba(255, 255, 255, 0.75);
   --link: #0e7490;
+  --accent: #0e7490;
+  --accent-soft: rgba(6, 182, 212, 0.1);
 }
 
 * { box-sizing: border-box; }
