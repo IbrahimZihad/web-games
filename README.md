@@ -109,6 +109,7 @@ Change the administrator password before exposing the portal publicly.
 | `npm run typecheck` | Run strict TypeScript checks. |
 | `npm test` | Run the DSA unit and regression suite. |
 | `npm run db:setup` | Configure local databases and generate `.env`. |
+| `npm run db:setup -- --repair` | Restore the isolated local database accounts from the existing `.env` keys without replacing other settings. |
 | `npm run db:migrate` | Apply Prisma migrations during local development. |
 | `npm run db:migrate:deploy` | Apply committed Prisma migrations in production. |
 | `npm run db:seed` | Seed categories, tags, games, comments, and demo users. |
@@ -208,7 +209,7 @@ Set these values in `.env`:
 - `CDN_API_TOKEN` — a token with **Zone > Cache Rules > Edit** permission.
 - `CDN_BASE_URL` — the browser-facing CDN URL, including `https://`, used by `npm run cdn:verify` and k6.
 
-The rules cache immutable Next.js assets for one year, uploaded game cartridges for one hour, public static files for seven days, and remaining public HTML for 30 seconds. API, admin, Socket.IO, authenticated, prefetch, and Next.js RSC requests bypass the CDN cache. The apply script preserves unmanaged cache rules and replaces only rules with `nexus-*` refs.
+The rules cache immutable Next.js assets for one year, uploaded game cartridges for one hour, public static files for seven days, and remaining public HTML for 30 seconds. API, admin, Socket.IO, authenticated, prefetch, and Next.js RSC requests bypass the CDN cache. Nginx also emits `private, no-store` for API, admin, cookie, authorization, RSC, and prefetch responses. The apply script preserves unmanaged cache rules and replaces only rules with `nexus-*` refs.
 
 After proxying the hostname through Cloudflare, restrict origin access to Cloudflare IP ranges and include [`deploy/nginx/conf/cloudflare-realip.conf`](deploy/nginx/conf/cloudflare-realip.conf) from the Nginx `http` block so rate limits use `CF-Connecting-IP`. Do not enable that include while the origin remains directly reachable from untrusted clients.
 
@@ -225,5 +226,5 @@ External activation requires a Cloudflare-managed hostname, zone ID, and API tok
 - Configure `REDIS_URL` before relying on multi-process presence, shared sorted-set leaderboards, distributed rate limits, or BullMQ. The Socket.IO Redis adapter does not make the matchmaker distributed; multi-instance matchmaking needs a separate shared queue/registry design. `DATABASE_POOL_SIZE` applies per Node process, so size the total pool against the MySQL connection limit.
 - Native monitoring configuration lives in `deploy/monitoring`. Point `OTEL_EXPORTER_OTLP_ENDPOINT` at the collector and optionally configure `NEXT_PUBLIC_SENTRY_DSN`.
 - The Nginx profile proxies `/socket.io/` to port 3001 with WebSocket upgrade headers. Add every browser-facing app origin to `REALTIME_ALLOWED_ORIGINS`; the local profile uses `http://127.0.0.1:8080` and `http://localhost:8080`. Validate it with the included Nginx binary using `scripts/start-nginx.ps1`.
-- The Windows Nginx profile uses one `poll` worker, 30,000 worker connections, a shared 1,024-connection Next.js upstream keepalive pool, and 65-second client/origin keepalive. PM2 starts Next.js on port 3002 with `--keepAliveTimeout 65000`, a 1 GB V8 old-space cap, and a 2 GB RSS restart ceiling, leaving port 3000 available for direct development. Loopback load generators use per-connection rate-limit buckets so a single-IP k6 run does not masquerade as 10,000 abusive clients; real client IPs remain rate-limited per IP. For single-machine 10,000-VU runs, cap k6 with `GOMEMLIMIT=2GiB` to leave RAM for the origin.
+- The Windows Nginx profile uses one active `poll` worker, 30,000 worker connections, a 1,024-connection Next.js upstream keepalive cache, and 65-second client/origin keepalive. PM2 starts four independent Next.js fork processes on ports 3002–3005 with `--keepAliveTimeout 65000`, 768 MB V8 old-space caps, and 1.5 GB PM2 RSS restart ceilings, leaving port 3000 available for direct development. Nginx distributes requests with `least_conn`. Loopback load generators use per-connection rate-limit buckets so a single-IP k6 run does not masquerade as 10,000 abusive clients; real client IPs remain rate-limited per IP. `DATABASE_POOL_SIZE=12` applies once per Node process, giving the four web processes and worker a 60-connection ceiling. For single-machine 10,000-VU runs, cap k6 with `GOMAXPROCS=4 GOMEMLIMIT=2GiB` so the generator leaves CPU and RAM for the origins.
 - k6 scenarios are provided in `scripts/k6`. Set `K6_BASE_URL`, `K6_GAME_ID`, `K6_GAME_SLUG`, `K6_TARGET_VUS`, `K6_RAMP_UP`, `K6_HOLD_DURATION`, and `K6_RAMP_DOWN` before a run; use a CDN URL for `K6_BASE_URL` when validating edge delivery.

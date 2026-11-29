@@ -22,8 +22,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:setup": "node scripts/setup-local-db.mjs",
     "worker:play-counts": "tsx scripts/play-count-worker.mts",
-    "k6:smoke": "k6 run scripts/k6/smoke.js",
-    "k6:load": "k6 run scripts/k6/load.js",
+    "k6:smoke": "node scripts/k6/run.mjs scripts/k6/smoke.js",
+    "k6:load": "node scripts/k6/run.mjs scripts/k6/load.js",
     "cdn:configure": "node scripts/configure-cdn.mjs",
     "cdn:apply": "node scripts/configure-cdn.mjs --apply",
     "cdn:verify": "node scripts/verify-cdn.mjs"
