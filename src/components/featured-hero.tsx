@@ -35,7 +35,7 @@ export function FeaturedHero({ games }: { games: GameDTO[] }) {
   return (
     <section className="relative" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carousel" aria-label="Featured games">
       <div className="portal-grid pointer-events-none absolute inset-0 rounded-3xl opacity-60" />
-      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141622] shadow-2xl shadow-black/30 sm:rounded-3xl">
+      <div className="on-dark relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141622] shadow-2xl shadow-black/30 sm:rounded-3xl">
         {games.map((item, index) => (
           <Image key={item.id} src={item.thumbnailUrl} alt="" fill priority={index === 0} sizes="(max-width: 768px) 100vw, 85vw" className={cn("object-cover object-center transition-all duration-1000", index === active ? "scale-100 opacity-100" : "scale-105 opacity-0")} />
         ))}
@@ -73,7 +73,7 @@ export function FeaturedHero({ games }: { games: GameDTO[] }) {
           </>
         )}
       </div>
-      {games.length > 1 && <div className="mt-4 flex items-center justify-center gap-2">{games.map((item, index) => <button key={item.id} onClick={() => setActive(index)} aria-label={`Show ${item.title}`} className={cn("h-1 rounded-full transition-all", index === active ? "w-8 bg-violet-400" : "w-4 bg-white/10 hover:bg-white/25")} />)}</div>}
+      {games.length > 1 && <div className="mt-4 flex items-center justify-center gap-2">{games.map((item, index) => <button key={item.id} onClick={() => setActive(index)} aria-label={`Show ${item.title}`} className={cn("h-1 rounded-full transition-all", index === active ? "w-8 bg-app-accent" : "w-4 bg-app-line-strong hover:bg-app-muted-text")} />)}</div>}
     </section>
   );
 }

@@ -334,13 +334,13 @@ export function GameExperience({ game }: { game: GameDTO }) {
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-zinc-600">
-        <Link href="/" className="hover:text-zinc-300">Home</Link><ChevronRight size={12} />
-        <Link href={`/category/${game.category.slug}`} className="hover:text-zinc-300">{game.category.name}</Link><ChevronRight size={12} />
-        <span className="truncate text-zinc-400">{game.title}</span>
+      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-app-muted-text">
+        <Link href="/" className="hover:text-app-text">Home</Link><ChevronRight size={12} />
+        <Link href={`/category/${game.category.slug}`} className="hover:text-app-text">{game.category.name}</Link><ChevronRight size={12} />
+        <span className="truncate text-app-secondary">{game.title}</span>
       </nav>
 
-      <div className={cn("game-player-container", theater && "fixed inset-0 z-[80] flex flex-col bg-black p-0 sm:p-4")}>
+      <div className={cn("game-player-container on-dark", theater && "fixed inset-0 z-[80] flex flex-col bg-black p-0 sm:p-4")}>
         {theater && !playing && <div className="mb-3 flex items-center justify-between px-1 text-sm text-zinc-400"><span className="font-semibold text-white">{game.title}</span><button onClick={() => setTheater(false)} className="icon-button" aria-label="Exit theater mode"><X size={18} /></button></div>}
         <div
           ref={viewportRef}
@@ -410,67 +410,67 @@ export function GameExperience({ game }: { game: GameDTO }) {
       <div className="mt-9 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div><p className="eyebrow">{game.category.name} · {game.developerName}</p><h2 className="mt-2 text-3xl font-black tracking-[-0.035em] text-white sm:text-4xl">{game.title}</h2><p className="mt-2 text-sm text-zinc-400">{game.tagline}</p></div>
-            <div className="flex items-center gap-2 rounded-xl border border-amber-300/10 bg-amber-400/[0.05] px-3 py-2"><Star size={16} className="text-amber-300" fill="currentColor" /><span className="text-sm font-bold text-amber-200">{positive}%</span><span className="text-[11px] text-zinc-500">positive</span></div>
+            <div><p className="eyebrow">{game.category.name} · {game.developerName}</p><h2 className="mt-2 text-3xl font-black tracking-[-0.035em] text-app-text sm:text-4xl">{game.title}</h2><p className="mt-2 text-sm text-app-secondary">{game.tagline}</p></div>
+            <div className="flex items-center gap-2 rounded-xl border border-amber-300/20 bg-amber-400/10 px-3 py-2"><Star size={16} className="text-amber-500" fill="currentColor" /><span className="text-sm font-bold text-app-text">{positive}%</span><span className="text-[11px] text-app-muted-text">positive</span></div>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link href={`/category/${game.category.slug}`} className="rounded-lg border border-violet-400/15 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-violet-300 hover:bg-violet-500/15">{game.category.name}</Link>
-            {game.tags.map((tag) => <Link key={tag.id} href={`/tag/${tag.slug}`} className="rounded-lg border border-white/[0.07] bg-white/[0.025] px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:border-white/15 hover:text-white">{tag.name}</Link>)}
+            <Link href={`/category/${game.category.slug}`} className="rounded-lg border border-app-line bg-app-accent-soft px-3 py-1.5 text-xs font-semibold text-app-accent hover:bg-app-hover">{game.category.name}</Link>
+            {game.tags.map((tag) => <Link key={tag.id} href={`/tag/${tag.slug}`} className="rounded-lg border border-app-line bg-app-hover px-3 py-1.5 text-xs font-semibold text-app-secondary hover:border-app-line-strong hover:text-app-text">{tag.name}</Link>)}
           </div>
 
-          <section className="mt-8"><h3 className="mb-3 text-lg font-bold text-white">About this game</h3><div className="markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{game.description}</ReactMarkdown></div></section>
-          {game.controlsGuide && <section className="mt-8"><h3 className="mb-3 text-lg font-bold text-white">Controls</h3><div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-5"><div className="markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{game.controlsGuide}</ReactMarkdown></div></div></section>}
-          {game.screenshots.length > 1 && <section className="mt-8"><h3 className="mb-3 text-lg font-bold text-white">Screenshots</h3><div className="grid gap-3 sm:grid-cols-2">{game.screenshots.map((screenshot, index) => <div key={`${screenshot}-${index}`} className="relative aspect-video overflow-hidden rounded-xl border border-white/[0.07]"><Image src={screenshot} alt={`${game.title} screenshot ${index + 1}`} fill sizes="(max-width: 768px) 100vw, 45vw" className="object-cover" /></div>)}</div></section>}
+          <section className="mt-8"><h3 className="mb-3 text-lg font-bold text-app-text">About this game</h3><div className="markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{game.description}</ReactMarkdown></div></section>
+          {game.controlsGuide && <section className="mt-8"><h3 className="mb-3 text-lg font-bold text-app-text">Controls</h3><div className="rounded-xl border border-app-line bg-app-hover p-5"><div className="markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{game.controlsGuide}</ReactMarkdown></div></div></section>}
+          {game.screenshots.length > 1 && <section className="mt-8"><h3 className="mb-3 text-lg font-bold text-app-text">Screenshots</h3><div className="grid gap-3 sm:grid-cols-2">{game.screenshots.map((screenshot, index) => <div key={`${screenshot}-${index}`} className="relative aspect-video overflow-hidden rounded-xl border border-app-line"><Image src={screenshot} alt={`${game.title} screenshot ${index + 1}`} fill sizes="(max-width: 768px) 100vw, 45vw" className="object-cover" /></div>)}</div></section>}
 
-          <section className="mt-10 border-t border-white/[0.07] pt-8">
-            <div className="flex items-center justify-between"><h3 className="flex items-center gap-2 text-lg font-bold text-white"><MessageCircle size={18} className="text-violet-300" />Comments <span className="text-sm font-normal text-zinc-600">{comments.length}</span></h3></div>
+          <section className="mt-10 border-t border-app-line pt-8">
+            <div className="flex items-center justify-between"><h3 className="flex items-center gap-2 text-lg font-bold text-app-text"><MessageCircle size={18} className="text-app-accent" />Comments <span className="text-sm font-normal text-app-muted-text">{comments.length}</span></h3></div>
             {user ? (
-              <form onSubmit={postComment} className="mt-5"><textarea value={commentBody} onChange={(event) => setCommentBody(event.target.value)} maxLength={1000} required rows={3} placeholder="Share your thoughts with the community..." className="portal-input resize-y" /><div className="mt-2 flex items-center justify-between"><span className="text-[11px] text-zinc-600">{commentBody.length}/1,000</span><button type="submit" disabled={submittingComment || !commentBody.trim()} className="primary-button px-4 py-2.5 text-xs disabled:opacity-50">{submittingComment ? <LoaderCircle size={14} className="animate-spin" /> : null}Post comment</button></div></form>
+              <form onSubmit={postComment} className="mt-5"><textarea value={commentBody} onChange={(event) => setCommentBody(event.target.value)} maxLength={1000} required rows={3} placeholder="Share your thoughts with the community..." className="portal-input resize-y" /><div className="mt-2 flex items-center justify-between"><span className="text-[11px] text-app-muted-text">{commentBody.length}/1,000</span><button type="submit" disabled={submittingComment || !commentBody.trim()} className="primary-button px-4 py-2.5 text-xs disabled:opacity-50">{submittingComment ? <LoaderCircle size={14} className="animate-spin" /> : null}Post comment</button></div></form>
             ) : (
-              <button onClick={() => openAuth("login")} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-5 text-sm text-zinc-500 transition hover:border-violet-400/25 hover:text-violet-300"><MessageCircle size={17} />Sign in to join the conversation</button>
+              <button onClick={() => openAuth("login")} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-app-line-strong bg-app-hover px-4 py-5 text-sm text-app-muted-text transition hover:border-cyan-400/40 hover:text-app-accent"><MessageCircle size={17} />Sign in to join the conversation</button>
             )}
             <div className="mt-6 space-y-4">
               {comments.map((comment) => (
-                <article key={comment.id} className="flex gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                <article key={comment.id} className="flex gap-3 rounded-xl border border-app-line bg-app-hover p-4">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-violet-400/80 to-indigo-600 text-xs font-black text-white">{comment.user.username.slice(0, 1).toUpperCase()}</span>
-                  <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-zinc-200">{comment.user.username}</p>{comment.user.role === "ADMIN" && <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-violet-300">Admin</span>}<time className="text-[11px] text-zinc-600">{formatDate(comment.createdAt)}</time>{user && Number(comment.user.id) !== user.id && <button type="button" onClick={() => toggleFollow(Number(comment.user.id))} disabled={followPending !== null} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold text-zinc-500 transition hover:bg-white/5 hover:text-violet-300 disabled:opacity-50" aria-label={`${followingIds.has(Number(comment.user.id)) ? "Unfollow" : "Follow"} ${comment.user.username}`}>{followingIds.has(Number(comment.user.id)) ? <UserCheck size={12} /> : <UserPlus size={12} />}{followingIds.has(Number(comment.user.id)) ? "Following" : "Follow"}</button>}</div><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-zinc-400">{comment.body}</p></div>
+                  <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold text-app-text">{comment.user.username}</p>{comment.user.role === "ADMIN" && <span className="rounded bg-app-accent-soft px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-app-accent">Admin</span>}<time className="text-[11px] text-app-muted-text">{formatDate(comment.createdAt)}</time>{user && Number(comment.user.id) !== user.id && <button type="button" onClick={() => toggleFollow(Number(comment.user.id))} disabled={followPending !== null} className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-bold text-app-muted-text transition hover:bg-app-hover hover:text-app-accent disabled:opacity-50" aria-label={`${followingIds.has(Number(comment.user.id)) ? "Unfollow" : "Follow"} ${comment.user.username}`}>{followingIds.has(Number(comment.user.id)) ? <UserCheck size={12} /> : <UserPlus size={12} />}{followingIds.has(Number(comment.user.id)) ? "Following" : "Follow"}</button>}</div><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-app-secondary">{comment.body}</p></div>
                 </article>
               ))}
-              {!comments.length && <p className="py-6 text-center text-sm text-zinc-600">No comments yet. Be the first to share your thoughts.</p>}
+              {!comments.length && <p className="py-6 text-center text-sm text-app-muted-text">No comments yet. Be the first to share your thoughts.</p>}
             </div>
           </section>
         </div>
 
         <aside className="space-y-4">
-          <div className="surface-card p-5"><h3 className="mb-4 text-sm font-bold text-white">Game details</h3><dl className="space-y-4 text-sm">
-            <div className="flex items-center gap-3"><Building2 size={16} className="text-zinc-600" /><div><dt className="text-[11px] text-zinc-600">Developer</dt><dd className="mt-0.5 font-semibold text-zinc-300">{game.developerName}</dd></div></div>
-            <div className="flex items-center gap-3"><CalendarDays size={16} className="text-zinc-600" /><div><dt className="text-[11px] text-zinc-600">Released</dt><dd className="mt-0.5 font-semibold text-zinc-300">{formatDate(game.publishedAt)}</dd></div></div>
-            <div className="flex items-center gap-3"><Gamepad2 size={16} className="text-zinc-600" /><div><dt className="text-[11px] text-zinc-600">Category</dt><dd className="mt-0.5 font-semibold text-zinc-300">{game.category.name}</dd></div></div>
-            <div className="flex items-center gap-3">{game.supportsMobile ? <Smartphone size={16} className="text-emerald-500" /> : <Monitor size={16} className="text-zinc-600" />}<div><dt className="text-[11px] text-zinc-600">Best played on</dt><dd className="mt-0.5 font-semibold text-zinc-300">{game.supportsMobile ? "Desktop & mobile" : "Desktop"}</dd></div></div>
-            <div className="flex items-center gap-3"><Heart size={16} className="text-rose-400" /><div><dt className="text-[11px] text-zinc-600">Community rating</dt><dd className="mt-0.5 font-semibold text-zinc-300">{formatCompact(game.likesCount)} likes</dd></div></div>
+          <div className="surface-card p-5"><h3 className="mb-4 text-sm font-bold text-app-text">Game details</h3><dl className="space-y-4 text-sm">
+            <div className="flex items-center gap-3"><Building2 size={16} className="text-app-muted-text" /><div><dt className="text-[11px] text-app-muted-text">Developer</dt><dd className="mt-0.5 font-semibold text-app-secondary">{game.developerName}</dd></div></div>
+            <div className="flex items-center gap-3"><CalendarDays size={16} className="text-app-muted-text" /><div><dt className="text-[11px] text-app-muted-text">Released</dt><dd className="mt-0.5 font-semibold text-app-secondary">{formatDate(game.publishedAt)}</dd></div></div>
+            <div className="flex items-center gap-3"><Gamepad2 size={16} className="text-app-muted-text" /><div><dt className="text-[11px] text-app-muted-text">Category</dt><dd className="mt-0.5 font-semibold text-app-secondary">{game.category.name}</dd></div></div>
+            <div className="flex items-center gap-3">{game.supportsMobile ? <Smartphone size={16} className="text-emerald-500" /> : <Monitor size={16} className="text-app-muted-text" />}<div><dt className="text-[11px] text-app-muted-text">Best played on</dt><dd className="mt-0.5 font-semibold text-app-secondary">{game.supportsMobile ? "Desktop & mobile" : "Desktop"}</dd></div></div>
+            <div className="flex items-center gap-3"><Heart size={16} className="text-rose-400" /><div><dt className="text-[11px] text-app-muted-text">Community rating</dt><dd className="mt-0.5 font-semibold text-app-secondary">{formatCompact(game.likesCount)} likes</dd></div></div>
           </dl></div>
           <div className="surface-card p-5">
-            <div className="mb-4 flex items-center gap-2"><Trophy size={16} className="text-amber-300" /><h3 className="text-sm font-bold text-white">Leaderboard</h3></div>
+            <div className="mb-4 flex items-center gap-2"><Trophy size={16} className="text-amber-500" /><h3 className="text-sm font-bold text-app-text">Leaderboard</h3></div>
             {leaderboard.length ? (
               <ol className="space-y-3">
                 {leaderboard.map((entry) => (
-                  <li key={entry.user.id} className={cn("flex items-center gap-3", user && Number(entry.user.id) === user.id && "rounded-lg bg-violet-500/10 px-2 py-1.5")}>
-                    <span className="w-4 text-center text-xs font-black text-zinc-600">{entry.rank}</span>
-                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/5 text-xs font-black text-zinc-300">{entry.user.username.slice(0, 1).toUpperCase()}</span>
-                    <span className="min-w-0 flex-1 truncate text-xs font-semibold text-zinc-300">{entry.user.username}</span>
-                    <span className="text-xs font-black tabular-nums text-amber-200">{formatCompact(entry.score)}</span>
+                  <li key={entry.user.id} className={cn("flex items-center gap-3", user && Number(entry.user.id) === user.id && "rounded-lg bg-app-accent-soft px-2 py-1.5")}>
+                    <span className="w-4 text-center text-xs font-black text-app-muted-text">{entry.rank}</span>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-app-hover text-xs font-black text-app-secondary">{entry.user.username.slice(0, 1).toUpperCase()}</span>
+                    <span className="min-w-0 flex-1 truncate text-xs font-semibold text-app-secondary">{entry.user.username}</span>
+                    <span className="text-xs font-black tabular-nums text-amber-600 light:text-amber-700">{formatCompact(entry.score)}</span>
                   </li>
                 ))}
               </ol>
-            ) : <p className="text-xs leading-5 text-zinc-500">No ranked runs yet. Sign in and set the first score.</p>}
-            <p className="mt-4 border-t border-white/[0.06] pt-3 text-[11px] leading-5 text-zinc-600">{user ? "Your best score is saved automatically while you play." : "Sign in to save your best runs and climb the board."}</p>
+            ) : <p className="text-xs leading-5 text-app-muted-text">No ranked runs yet. Sign in and set the first score.</p>}
+            <p className="mt-4 border-t border-app-line pt-3 text-[11px] leading-5 text-app-muted-text">{user ? "Your best score is saved automatically while you play." : "Sign in to save your best runs and climb the board."}</p>
           </div>
-          <div className="rounded-xl border border-violet-400/10 bg-gradient-to-br from-violet-500/10 to-transparent p-5"><p className="text-sm font-bold text-violet-200">Play together</p><p className="mt-2 text-xs leading-5 text-zinc-500">Challenge a friend to beat your score. Every run is a new chance to climb the leaderboard of your own life.</p><button onClick={share} className="secondary-button mt-4 w-full py-2.5 text-xs"><Share2 size={14} />Share this game</button></div>
+          <div className="rounded-xl border border-app-line bg-gradient-to-br from-app-accent-soft to-transparent p-5"><p className="text-sm font-bold text-app-accent">Play together</p><p className="mt-2 text-xs leading-5 text-app-muted-text">Challenge a friend to beat your score. Every run is a new chance to climb the leaderboard of your own life.</p><button onClick={share} className="secondary-button mt-4 w-full py-2.5 text-xs"><Share2 size={14} />Share this game</button></div>
         </aside>
       </div>
 
-      {game.similarGames.length > 0 && <section className="mt-14 border-t border-white/[0.07] pt-9"><h2 className="mb-5 text-2xl font-bold tracking-tight text-white">You might also like</h2><GameGrid games={game.similarGames} /></section>}
-      {recommendations.length > 0 && <section className="mt-14 border-t border-white/[0.07] pt-9"><h2 className="mb-5 text-2xl font-bold tracking-tight text-white">From players you follow</h2><p className="-mt-3 mb-5 text-sm text-zinc-500">Discover favorites across your player network.</p><GameGrid games={recommendations} /></section>}
+      {game.similarGames.length > 0 && <section className="mt-14 border-t border-app-line pt-9"><h2 className="mb-5 text-2xl font-bold tracking-tight text-app-text">You might also like</h2><GameGrid games={game.similarGames} /></section>}
+      {recommendations.length > 0 && <section className="mt-14 border-t border-app-line pt-9"><h2 className="mb-5 text-2xl font-bold tracking-tight text-app-text">From players you follow</h2><p className="-mt-3 mb-5 text-sm text-app-muted-text">Discover favorites across your player network.</p><GameGrid games={recommendations} /></section>}
     </div>
   );
 }

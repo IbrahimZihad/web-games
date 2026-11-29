@@ -38,10 +38,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const initialTheme = readStoredTheme() ?? systemTheme();
-    setThemeState(initialTheme);
-    applyTheme(initialTheme);
-    setMounted(true);
+    let active = true;
+    const frame = window.requestAnimationFrame(() => {
+      if (!active) return;
+      const initialTheme = readStoredTheme() ?? systemTheme();
+      setThemeState(initialTheme);
+      applyTheme(initialTheme);
+      setMounted(true);
+    });
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const handleSystemTheme = (event: MediaQueryListEvent) => {
@@ -51,7 +55,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       applyTheme(nextTheme);
     };
     media.addEventListener("change", handleSystemTheme);
-    return () => media.removeEventListener("change", handleSystemTheme);
+    return () => {
+      active = false;
+      window.cancelAnimationFrame(frame);
+      media.removeEventListener("change", handleSystemTheme);
+    };
   }, []);
 
   const setTheme = useCallback((nextTheme: Theme) => {
