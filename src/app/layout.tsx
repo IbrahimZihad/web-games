@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { AppProviders } from "@/components/providers";
 import { CookiePreferencesProvider } from "@/components/cookie-preferences";
 import { RealtimeProvider } from "@/components/realtime-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import { SiteChrome } from "@/components/portal-shell";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -50,16 +51,25 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="h-full antialiased" data-scroll-behavior="smooth">
-      <body className="min-h-full bg-[#0c0d14] text-zinc-100">
+    <html lang="en" data-theme="dark" className="h-full antialiased" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("ibroo-play:theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}})()`,
+          }}
+        />
+      </head>
+      <body className="min-h-full bg-[var(--background)] text-[var(--foreground)]">
         <JsonLd data={websiteJsonLd} />
-        <AppProviders>
-          <RealtimeProvider>
-            <CookiePreferencesProvider>
-              <SiteChrome>{children}</SiteChrome>
-            </CookiePreferencesProvider>
-          </RealtimeProvider>
-        </AppProviders>
+        <ThemeProvider>
+          <AppProviders>
+            <RealtimeProvider>
+              <CookiePreferencesProvider>
+                <SiteChrome>{children}</SiteChrome>
+              </CookiePreferencesProvider>
+            </RealtimeProvider>
+          </AppProviders>
+        </ThemeProvider>
       </body>
     </html>
   );
