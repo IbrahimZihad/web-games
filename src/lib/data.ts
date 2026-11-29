@@ -200,7 +200,7 @@ async function getSeoCatalogUncached() {
 
 export const getSeoCatalog = unstable_cache(getSeoCatalogUncached, ["seo-catalog"], catalogCache);
 
-async function findGameCards(filters: GameFilters): Promise<GameCardRecord[]> {
+function buildGameQuery(filters: GameFilters) {
   const where: Prisma.GameWhereInput = {
     status: filters.status || "PUBLISHED",
     ...(filters.categorySlug ? { category: { slug: filters.categorySlug } } : {}),
@@ -231,10 +231,13 @@ async function findGameCards(filters: GameFilters): Promise<GameCardRecord[]> {
             ? [{ title: "asc" }]
             : [{ playCount: "desc" }, { publishedAt: "desc" }];
 
+  return { where, orderBy };
+}
+
+async function findGameCards(filters: GameFilters): Promise<GameCardRecord[]> {
   return prisma.game.findMany({
-    where,
+    ...buildGameQuery(filters),
     include: gameCardInclude,
-    orderBy,
     take: filters.limit,
     skip: filters.offset,
   });
@@ -253,6 +256,31 @@ export async function getGames(filters: GameFilters = {}): Promise<GameDTO[]> {
     return getGamesUncached(normalized);
   }
   return getPublishedGamesCached(normalized);
+}
+
+type GameSummary = Pick<GameDTO, "id" | "title" | "slug" | "playCount">;
+
+async function getCatalogSummaryUncached(filters: GameFilters): Promise<GameSummary[]> {
+  const games = await prisma.game.findMany({
+    ...buildGameQuery(filters),
+    select: { id: true, title: true, slug: true, playCount: true },
+    take: filters.limit,
+    skip: filters.offset,
+  });
+  return games.map((game) => ({ ...game, playCount: Number(game.playCount) }));
+}
+
+const getPublishedCatalogSummaryCached = unstable_cache(
+  getCatalogSummaryUncached,
+  ["catalog-summary"],
+  catalogCache,
+);
+
+export function getCatalogSummary(filters: GameFilters = {}): Promise<GameSummary[]> {
+  const normalized = normalizeGameFilters(filters);
+  return normalized.status && normalized.status !== "PUBLISHED"
+    ? getCatalogSummaryUncached(normalized)
+    : getPublishedCatalogSummaryCached(normalized);
 }
 
 async function getGameBySlugUncached(slug: string, includeUnpublished: boolean): Promise<GameDTO | null> {

@@ -17,8 +17,21 @@ function readSampleRate(value: string | undefined, fallback: number): number {
   return Number.isFinite(rate) && rate >= 0 && rate <= 1 ? rate : fallback;
 }
 
+function hasOtlpConfiguration(): boolean {
+  return Boolean(
+    readEnv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT") ||
+    readEnv("OTEL_EXPORTER_OTLP_ENDPOINT") ||
+    readEnv("VERCEL_OTEL_ENDPOINTS") ||
+    readEnv("VERCEL_OTEL_SOCKET_PATH"),
+  );
+}
+
 export function register() {
-  if (process.env.NEXT_RUNTIME === "nodejs") {
+  if (
+    process.env.NEXT_RUNTIME === "nodejs" &&
+    readEnv("OTEL_SDK_DISABLED")?.toLowerCase() !== "true" &&
+    hasOtlpConfiguration()
+  ) {
     try {
       registerOTel({ serviceName: "nexus-play-web" });
     } catch {

@@ -96,12 +96,12 @@ async function main(): Promise<void> {
     process.once("SIGTERM", stop);
     try {
       do {
-        const processed = await aggregate();
+        await aggregate();
         if (Date.now() - lastRetentionAt >= 3_600_000 || runOnce) {
           await prune();
           lastRetentionAt = Date.now();
         }
-        if (!processed && !runOnce) await delay(intervalMs);
+        if (!runOnce) await delay(intervalMs);
       } while (!stopping && !runOnce);
     } finally {
       await prisma.$disconnect();

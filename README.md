@@ -153,6 +153,37 @@ GraphQL exposes:
 
 Leaderboards are public. Personalized queries and mutations require a valid session. Scores must be integers from `0` to `999999999`, are rate-limited per user, and can only improve a stored best score. Client-submitted scores are validated for shape, range, and rate, but are not a cryptographic anti-cheat system.
 
+## Load testing
+
+The k6 player scenario ramps to 10,000 VUs over two minutes, holds for five minutes, and ramps down over one minute. Each iteration loads a game page, queries the catalog through GraphQL, records a play, and waits 5–15 seconds. The acceptance thresholds are unchanged:
+
+```text
+http_req_failed                         rate < 1%
+checks                                  rate > 99%
+http_req_duration{route:game}           p(95) < 800 ms
+http_req_duration{route:graphql}        p(95) < 800 ms
+http_req_duration{route:play}           p(95) < 1000 ms
+```
+
+This scenario validates HTTP/GraphQL player sessions. It does not claim 10,000 simultaneous Socket.IO connections or distributed matchmaking.
+
+### Measured local result
+
+On 2026-11-29, the post-fix 5,000-VU native Windows run passed all thresholds over the full eight-minute scenario:
+
+| Metric | Result |
+| --- | --- |
+| HTTP requests | 580,851 at 1,178.17/s |
+| Completed player iterations | 193,617 at 392.72/s |
+| HTTP failures | 0.00% |
+| Checks passed | 100.00% |
+| Game page p95 | 59.74 ms |
+| GraphQL catalog p95 | 163.73 ms |
+| Play mutation p95 | 196.06 ms |
+| Fresh Nginx errors | 0 |
+
+The resource sampler observed peaks of 500% combined web CPU, 102% Nginx CPU, 78% MySQL CPU, 378% k6 CPU, and 1,870.9 MB k6 RSS, with 1,426.4 MB minimum free RAM. Nginx served 192,467 game-page requests from cache, 240 from stale cache, and only 16 as cache misses.
+
 ## Verification
 
 ```bash
@@ -206,7 +237,7 @@ Set these values in `.env`:
 - `CDN_PROVIDER=cloudflare`
 - `CDN_HOSTNAME` — the browser-facing hostname, without a scheme or path.
 - `CDN_ZONE_ID` — the Cloudflare zone ID.
-- `CDN_API_TOKEN` — a token with **Zone > Cache Rules > Edit** permission.
+- `CDN_API_TOKEN` — a token with **Zone > Zone > Read** and **Zone > Cache Rules > Edit** permissions, scoped to the target zone.
 - `CDN_BASE_URL` — the browser-facing CDN URL, including `https://`, used by `npm run cdn:verify` and k6.
 
 The rules cache immutable Next.js assets for one year, uploaded game cartridges for one hour, public static files for seven days, and remaining public HTML for 30 seconds. API, admin, Socket.IO, authenticated, prefetch, and Next.js RSC requests bypass the CDN cache. Nginx also emits `private, no-store` for API, admin, cookie, authorization, RSC, and prefetch responses. The apply script preserves unmanaged cache rules and replaces only rules with `nexus-*` refs.
@@ -226,5 +257,11 @@ External activation requires a Cloudflare-managed hostname, zone ID, and API tok
 - Configure `REDIS_URL` before relying on multi-process presence, shared sorted-set leaderboards, distributed rate limits, or BullMQ. The Socket.IO Redis adapter does not make the matchmaker distributed; multi-instance matchmaking needs a separate shared queue/registry design. `DATABASE_POOL_SIZE` applies per Node process, so size the total pool against the MySQL connection limit.
 - Native monitoring configuration lives in `deploy/monitoring`. Point `OTEL_EXPORTER_OTLP_ENDPOINT` at the collector and optionally configure `NEXT_PUBLIC_SENTRY_DSN`.
 - The Nginx profile proxies `/socket.io/` to port 3001 with WebSocket upgrade headers. Add every browser-facing app origin to `REALTIME_ALLOWED_ORIGINS`; the local profile uses `http://127.0.0.1:8080` and `http://localhost:8080`. Validate it with the included Nginx binary using `scripts/start-nginx.ps1`.
-- The Windows Nginx profile uses one active `poll` worker, 30,000 worker connections, a 1,024-connection Next.js upstream keepalive cache, and 65-second client/origin keepalive. PM2 starts four independent Next.js fork processes on ports 3002–3005 with `--keepAliveTimeout 65000`, 768 MB V8 old-space caps, and 1.5 GB PM2 RSS restart ceilings, leaving port 3000 available for direct development. Nginx distributes requests with `least_conn`. Loopback load generators use per-connection rate-limit buckets so a single-IP k6 run does not masquerade as 10,000 abusive clients; real client IPs remain rate-limited per IP. `DATABASE_POOL_SIZE=12` applies once per Node process, giving the four web processes and worker a 60-connection ceiling. For single-machine 10,000-VU runs, cap k6 with `GOMAXPROCS=4 GOMEMLIMIT=2GiB` so the generator leaves CPU and RAM for the origins.
-- k6 scenarios are provided in `scripts/k6`. Set `K6_BASE_URL`, `K6_GAME_ID`, `K6_GAME_SLUG`, `K6_TARGET_VUS`, `K6_RAMP_UP`, `K6_HOLD_DURATION`, and `K6_RAMP_DOWN` before a run; use a CDN URL for `K6_BASE_URL` when validating edge delivery.
+- The Windows Nginx profile uses one active `poll` worker, 30,000 worker connections, a 4,096-connection Next.js upstream keepalive cache, and 65-second client/origin keepalive. Upstream connections bind to `127.0.0.17`, separating the proxy's socket pool from loopback load-generator traffic. PM2 starts four independent Next.js fork processes on ports 3002–3005 with `--keepAliveTimeout 65000`, 768 MB V8 old-space caps, and 1.5 GB PM2 RSS restart ceilings, leaving port 3000 available for direct development. Nginx distributes requests with `least_conn`. Loopback load generators use per-connection rate-limit buckets so a single-IP k6 run does not masquerade as 10,000 abusive clients; real client IPs remain rate-limited per IP. `DATABASE_POOL_SIZE=12` applies once per Node process, giving the four web processes and worker a 60-connection ceiling. The local play-count worker aggregates once per configured interval rather than continuously while work remains.
+- k6 scenarios are provided in `scripts/k6`. Set `K6_BASE_URL`, `K6_GAME_ID`, `K6_GAME_SLUG`, `K6_TARGET_VUS`, `K6_RAMP_UP`, `K6_HOLD_DURATION`, and `K6_RAMP_DOWN` before a run; use a CDN URL for `K6_BASE_URL` when validating edge delivery. For same-machine capacity tests, target Nginx directly and shard loopback destinations to avoid Windows ephemeral-port pressure:
+
+  ```bash
+  GOMAXPROCS=4 GOMEMLIMIT=2GiB K6_LOOPBACK_SHARDS=16 K6_BASE_URL=http://127.0.0.1:8080 npm run k6:load
+  ```
+
+  Caddy remains an optional browser-facing edge on port 8081, bound to loopback by default, routing API and Socket.IO traffic separately and other requests through Nginx. It is excluded from the same-host capacity path because the additional proxy hop consumes CPU and doubles live sockets on the test machine.

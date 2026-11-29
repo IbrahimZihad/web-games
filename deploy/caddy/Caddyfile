@@ -4,7 +4,8 @@
 	persist_config off
 }
 
-http://127.0.0.1:8081 {
+:8081 {
+	bind 127.0.0.1
 	encode gzip
 
 	@api path /api /api/*

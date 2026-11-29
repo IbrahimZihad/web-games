@@ -1,7 +1,14 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 
-const baseUrl = (__ENV.K6_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const baseUrlValue = (__ENV.K6_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const loopbackShards = Number(__ENV.K6_LOOPBACK_SHARDS || 1);
+if (!Number.isInteger(loopbackShards) || loopbackShards < 1 || loopbackShards > 254) {
+  throw new Error("K6_LOOPBACK_SHARDS must be an integer between 1 and 254.");
+}
+const baseUrl = loopbackShards > 1 && /^http:\/\/127\.0\.0\.1(?::\d+)?(?:\/|$)/.test(baseUrlValue)
+  ? baseUrlValue.replace("127.0.0.1", `127.0.0.${(__VU % loopbackShards) + 1}`)
+  : baseUrlValue;
 const gameId = __ENV.K6_GAME_ID || "1";
 const gameSlug = __ENV.K6_GAME_SLUG || "cyber-runner";
 const targetVus = Number(__ENV.K6_TARGET_VUS || 10000);
